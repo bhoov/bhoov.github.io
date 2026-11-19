@@ -1,0 +1,123 @@
+---
+layout: '@bloggie/layouts/Slides.astro'
+title: How This Blog Works (slides)
+description: The talk version of "How this blog works"; its source uses each way to write a slide.
+---
+
+import AttentionWalk from '@/figures/attention-walk/AttentionWalk.svelte'
+import RoleKey from '@bloggie/components/RoleKey.astro'
+
+# How This Blog Works
+
+Interactive essays, talk decks, and an agent that keeps them in step
+
+<Notes>Every slide here is written in the same plain text as the post; the post shows this deck's source.</Notes>
+
+## Two Commands to Start
+
+```sh
+npx bloggie my-blog
+cd my-blog && npm run dev
+```
+
+<Notes>A static site built with Astro: no server, no database, no account. It redraws on every save. Add --title and --author to the first command to name the blog, or set them later in src/site.js. Copy this post's folder to start your own.</Notes>
+
+## [demo zoom=1.5 svgMax=390px noteTop=310px] A Post Is a Story You Can Play With
+
+<AttentionWalk client:visible />
+
+<p slot="note">The same figure as in the post: it **waits for Play**.</p>
+
+<Notes>A figure is a demo the reader drives, an ordinary web component. Write it yourself, or describe what it should show and an agent builds it and checks it in a browser. A slow demo waits behind a Load demo button.</Notes>
+
+## [equation eqSize=54] Equations Explain Themselves
+
+$$
+\state{Y} = \underbrace{\operatorname{softmax}\!\left(\frac{\given{X}\coupling{W_Q}\,(\given{X}\coupling{W_K})^\top}{\sqrt{d}}\right)}_{\mathclap{\note{attention weights}}}\;\underbrace{\given{X}\coupling{W_V}}_{\note{values}}
+$$
+
+- $\given{X} \in \mathbb{R}^{N \times D}$ the tokens
+- $\coupling{W_Q}, \coupling{W_K}, \coupling{W_V}$ the projections
+- $\state{Y} \in \mathbb{R}^{N \times d}$ the output
+- Each output row is **a weighted average of values**
+
+<Notes>Typeset when the site builds, numbered and linked as in Quarto. Braces name the terms; the legend names the symbols.</Notes>
+
+## Citations Number Themselves
+
+```mdx
+<Cite key="vaswani2017">[1]</Cite>
+```
+
+Add a source once to **references.json**; the post numbers it and lists it at the end.
+
+<Notes>The number follows the order of first use, the source shows on hover or tap, and the build fails on a key that is not in src/references.json.</Notes>
+
+## Optional: One Color per Role
+
+<RoleKey />
+
+<Notes>A stylistic choice, not a requirement. Name the roles and their colors in src/roles.js; a post that uses them opens with a key of its roles, and the build checks that a symbol keeps its color everywhere. A post that does not use them looks like any other.</Notes>
+
+# One Story as Blog and Slides
+
+## [table size=40] Present From the Keyboard
+
+<PostTable id="tbl-deck-keys" />
+
+<Notes>S on a post opens its deck. P opens the speaker view in a second window: notes, the next slide and a clock; keys in either window move both.</Notes>
+
+## An Agent Writes the Deck
+
+Happy with the story? Ask an agent to **generate the deck** with the bloggie-slides skill.
+
+<Notes>It lives in .agents/skills/bloggie-slides/, so any coding agent can read it. It makes one idea per slide, text for the back of the room and full-slide demos, checks every slide in a browser, and then says where the post's story was hard to follow.</Notes>
+
+## [reasons] Fine-Tune It With the Mouse
+
+- **Press E** on a deck, under npm run dev
+- **Drag, resize, align** blocks, and edit text in place
+- **Every change** is written to the deck's text file
+
+<Notes>Show it live: press E, drag a paragraph, double-click a word and color it. The keys follow Figma's. Because the deck stays a text file, your edits and an agent's mix freely.</Notes>
+
+## Keep Post and Deck in Step
+
+Change the post, then ask the agent to **update the deck**. Your layout stays.
+
+## Everything Is Plain Text
+
+- **index.mdx** the post
+- **slides.mdx** its deck
+- **data/** and **media/** what it shows
+
+<Notes>The folder is src/pages/posts/ and a slug. Copy this post's folder to start a new post; rename it to _how-this-blog-works to take the example off the site. One sentence per line, so a diff shows which sentence changed. Under npm run dev, Cmd+Shift+click any word or figure to open its line in VS Code.</Notes>
+
+## [table size=36] Most Edits Are One Line
+
+<PostTable id="tbl-edits" />
+
+<Notes>You can write a post or its slides yourself, in Markdown and HTML in its .mdx file, or ask an agent to.</Notes>
+
+## One Style, Written Down
+
+- **AGENTS.md** is the style guide every agent reads
+- One sentence per line, an example beside each idea
+- Add your own rules in plain English
+
+<Notes>Claude Code and Codex both read AGENTS.md. The build enforces the mechanical rules: a broken link or an unknown citation stops npm run build.</Notes>
+
+## [reasons] Download for Offline Distribution
+
+- **Interactive page** one HTML file that works offline, deck inside
+- **For agents** text, math as TeX, figures described, source code
+
+<Notes>The download icon in the byline, and the menu beside it. Present from a laptop without a network, or hand the post to another agent as reading material.</Notes>
+
+<Slide kind="text" title="Push to Publish">
+
+Push to main, and GitHub Actions **builds and deploys** the site to Pages.
+
+<Notes>A hand-written Slide tag, the form every heading above becomes. Once, set Settings → Pages → Source to GitHub Actions.</Notes>
+
+</Slide>

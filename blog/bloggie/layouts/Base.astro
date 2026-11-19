@@ -1,0 +1,26 @@
+---
+// The HTML shell of every page: head, site styles, KaTeX's styles and the blog's symbol colors (src/roles.js). Pages
+// pass a title and description. Bloggie's styles (styles/site.css) make a blog work and look plain and clean on their
+// own; every .css file in the blog's src/styles/ loads after them, so the blog's own rules win.
+import 'katex/dist/katex.min.css'
+import '../styles/site.css'
+import '../styles/blog.js'
+import { site } from '@/site.js'
+import { roleCss } from '../lib/roles.js'
+
+const { title, description = site.description, bodyClass } = Astro.props
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <style is:inline set:html={roleCss} />
+    <slot name="head" />
+  </head>
+  <body class={bodyClass}>
+    <slot />
+  </body>
+</html>
