@@ -1,0 +1,72 @@
+---
+// One of the CRAM post's hand-written figures from prefrontal.ai (github.com/Prefrontal-AI/website, public/assets/posts/cram/).
+// They are plain HTML, CSS and JavaScript, kept as the site wrote them, so that a fix there can be copied here unchanged
+// (one change, marked "bhoov.com/blog change": ebm-explainer.js sizes its canvases so that a slide can enlarge them):
+//   <name>.html, <name>.css            here, in src/figures/cram-site/ (the CSS with .dm-a-body renamed to .wrap)
+//   <name>.js and the files it loads   public/posts/cram/site-figures/ (served as they are: the scripts find their
+//                                      worker, engine and data next to themselves, by import.meta.url)
+// This component puts the figure's markup in the page and loads its script once the figure comes within 1200px of the
+// viewport, as the site does. cram-site.css gives the figures the site's palette and card.
+//
+//   <SiteFigure name="speed-figure" />
+//
+// ebm-explainer.js runs both dropdowns, ebm-explainer and ebm-training, so ebm-training has no script of its own.
+//
+// On a slide (medium="slide", which the deck passes to every figure tag), the figure sits in a .wrap of its own, since
+// the site's styles are scoped to the post's column; a dropdown is open, with its summary hidden (cram-site.css), and
+// its drawings start over each time their slide is shown. `part` (1 or 2) shows one row of a dropdown, its drawing
+// only, large; the slide's title says what it shows. A dropdown can so be on two slides, so on a slide it has no id. A deck stacks its slides and hides all but one, which an
+// IntersectionObserver cannot see, so the script loads at once instead of when the figure nears the viewport.
+import './cram-site.css'
+import './speed-figure.css'
+import './ebm-explainer.css'
+import './puzzles-figure.css'
+import './maze-hard-figure.css'
+
+const { name, medium = 'blog', part } = Astro.props
+const slide = medium === 'slide'
+const SCRIPTS = { 'speed-figure': 'speed-figure.js', 'ebm-explainer': 'ebm-explainer.js', 'puzzles-figure': 'puzzles-figure.js', 'maze-hard-figure': 'maze-hard-figure.js' }
+const fragments = import.meta.glob('./*.html', { query: '?raw', import: 'default', eager: true })
+const source = fragments[`./${name}.html`]
+if (source === undefined) throw new Error(`SiteFigure: no src/figures/cram-site/${name}.html`)
+
+const assets = `${import.meta.env.BASE_URL.replace(/\/?$/, '/')}posts/cram/site-figures/`
+// The fragment's first element; the site's notes to its maintainers (HTML comments) stay out of the page.
+let html = source.replace(/<!--[\s\S]*?-->/g, '').replaceAll('../../assets/posts/cram/', assets).trim()
+const explainer = html.startsWith('<details')
+if (slide && explainer) html = html.replace(/<details class="cram-explainer" id="[^"]*"/, '<details open class="cram-explainer"')
+const key = slide && explainer ? `${name}-${part ?? 'all'}-${Math.random().toString(36).slice(2, 8)}` : undefined
+const id = /\bid="([^"]+)"/.exec(html)?.[1]
+const script = SCRIPTS[name] && `${assets}${SCRIPTS[name]}`
+const loader = script && `{
+  const el = document.getElementById(${JSON.stringify(id)})
+  const load = () => import(${JSON.stringify(script)})
+  if (${slide} || !el || !('IntersectionObserver' in window)) load()
+  else {
+    const near = new IntersectionObserver((entries) => {
+      if (!entries.some((entry) => entry.isIntersecting)) return
+      near.disconnect()
+      load()
+    }, { rootMargin: '1200px' })
+    near.observe(el)
+  }
+}`
+// A dropdown's drawings play from the start on its toggle event (ebm-explainer.js); on a slide, send it when the slide is shown.
+const restart = key && `{
+  const details = document.querySelector('[data-cram-slide="${key}"] > details')
+  const slide = details?.closest('.slide')
+  if (slide) {
+    let shown = false
+    const sync = () => {
+      const now = slide.classList.contains('active')
+      if (now && !shown) details.dispatchEvent(new Event('toggle'))
+      shown = now
+    }
+    new MutationObserver(sync).observe(slide, { attributes: true, attributeFilter: ['class'] })
+    sync()
+  }
+}`
+---
+{slide ? <div class="wrap cram-slide" data-cram-slide={key} data-part={part}><Fragment set:html={html} /></div> : <Fragment set:html={html} />}
+{loader && <script type="module" is:inline set:html={loader} />}
+{restart && <script type="module" is:inline set:html={restart} />}

@@ -31,7 +31,14 @@ jobs:
         with:
           node-version: 24
           cache: 'pnpm'
+      - uses: actions/setup-node@v4 # cache blog/'s npm packages too
+        with:
+          node-version: 24
+          cache: 'npm'
+          cache-dependency-path: blog/package-lock.json
       - run: pnpm install --frozen-lockfile
+      - run: npm ci --no-audit --no-fund # the blog (blog/) is a separate npm project, built by `pnpm run build`
+        working-directory: blog
       - run: pnpm run build
       - run: pnpm run deploy-actions
         env: 

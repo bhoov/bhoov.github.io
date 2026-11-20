@@ -1,0 +1,52 @@
+<!-- The CRAM post's first figure: the paper's Figure 1, redrawn for the web so that its boards and energies can move.
+     Two halves, as in the paper: training (pull down the solution's energy, push up the negative samples) and
+     reasoning (noisy descent from random starts to the stopping threshold), each a schematic energy landscape over
+     real Sudoku-Extreme boards. Written by hand in this repository (tools/import-cram.py puts it after the first
+     paragraph); speed-figure.js draws the two canvases and runs the optional animation (the Play button),
+     speed-figure.css styles it. The line with role="status" is not visible: it names the playing half to a screen reader.
+     The two numbers in the headings are the ones speed-figure.js holds with their sources (its NUMBERS object).
+
+     The still: each half's <picture> is what shows without JavaScript, or if the script fails. Its images are the
+     script's own still drawing, saved from the two canvases of the generated page in a headless browser, in the
+     script's two compositions (wide: above 900 px of viewport; narrow: up to 900 px) at two sizes each, as WebP,
+     with a PNG of the smaller size for a browser without WebP:
+     assets/posts/cram/overview-still/<half>-<composition>-<pixels wide>.<webp|png>.
+     When the script has drawn a canvas it removes that half's <picture>; the canvas has the same box, so nothing
+     moves. Until then the canvases are hidden and Play is not shown. Make the images again after any change to the
+     drawing in speed-figure.js or speed-figure.css:
+         python3 -B tools/import-cram.py path/to/CRAM-blog && node tools/make-cram-overview-still.mjs path/to/CRAM-blog -->
+<figure id="fig-overview" class="cram-fig figure-wider">
+  <div class="sp-fig" data-sp-state="idle">
+    <div class="sp-bar">
+      <button type="button" class="sp-play"><svg class="sp-icon sp-icon-play" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.5v9l7.5-4.5z"/></svg><svg class="sp-icon sp-icon-stop" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 2.5h7v7h-7z"/></svg><span class="sp-play-label">Play</span></button>
+      <div class="sp-status" role="status"></div>
+    </div>
+    <div class="sp-panels">
+      <div class="sp-panel sp-panel-train" role="group" aria-labelledby="sp-title-train">
+        <div class="sp-title" id="sp-title-train">Train <b class="sp-num">&ge;1,000&times;</b> faster</div>
+        <div class="sp-draw">
+          <picture class="sp-still">
+            <source media="(max-width: 900px)" type="image/webp" srcset="../../assets/posts/cram/overview-still/train-narrow-542.webp 542w, ../../assets/posts/cram/overview-still/train-narrow-760.webp 760w" sizes="(max-width: 640px) min(380px, calc(90vw - 53px)), calc(45vw - 39px)" width="542" height="530">
+            <source media="(max-width: 900px)" srcset="../../assets/posts/cram/overview-still/train-narrow-542.png" width="542" height="530">
+            <source type="image/webp" srcset="../../assets/posts/cram/overview-still/train-wide-461.webp 461w, ../../assets/posts/cram/overview-still/train-wide-922.webp 922w" sizes="(min-width: 1112px) 461px, calc(45vw - 39px)" width="922" height="766">
+            <img loading="lazy" decoding="async" src="../../assets/posts/cram/overview-still/train-wide-461.png" width="461" height="383" alt="Schematic energy landscape for training, drawn as a surface with a well. A green arrow pulls down the point at the bottom of the well, labelled: pull down, solution's energy. Six orange arrows push up points around the well, labelled: push up, negative samples. Below the landscape, two Sudoku-Extreme boards: the solved training puzzle, and a stack of copies of it, each with one wrong cell. On the top copy the wrong cell has an orange frame, and the digits of its row, column and box that now conflict with it are marked in a lighter orange." decoding="async">
+          </picture>
+          <canvas class="sp-canvas sp-canvas-train" role="img" aria-label="Schematic energy landscape for training, drawn as a surface with a well. A green arrow pulls down the point at the bottom of the well, labelled: pull down, solution's energy. Six orange arrows push up points around the well, labelled: push up, negative samples. Below the landscape, two Sudoku-Extreme boards: the solved training puzzle, and a stack of copies of it, each with one wrong cell. On the top copy the wrong cell has an orange frame, and the digits of its row, column and box that now conflict with it are marked in a lighter orange." hidden></canvas>
+        </div>
+      </div>
+      <div class="sp-panel sp-panel-reason" role="group" aria-labelledby="sp-title-reason">
+        <div class="sp-title" id="sp-title-reason">Reason with <b class="sp-num">&ge;282&times;</b> less compute</div>
+        <div class="sp-draw">
+          <picture class="sp-still">
+            <source media="(max-width: 900px)" type="image/webp" srcset="../../assets/posts/cram/overview-still/reason-narrow-542.webp 542w, ../../assets/posts/cram/overview-still/reason-narrow-760.webp 760w" sizes="(max-width: 640px) min(380px, calc(90vw - 53px)), calc(45vw - 39px)" width="542" height="530">
+            <source media="(max-width: 900px)" srcset="../../assets/posts/cram/overview-still/reason-narrow-542.png" width="542" height="530">
+            <source type="image/webp" srcset="../../assets/posts/cram/overview-still/reason-wide-461.webp 461w, ../../assets/posts/cram/overview-still/reason-wide-922.webp 922w" sizes="(min-width: 1112px) 461px, calc(45vw - 39px)" width="922" height="766">
+            <img loading="lazy" decoding="async" src="../../assets/posts/cram/overview-still/reason-wide-461.png" width="461" height="383" alt="Schematic energy landscape for reasoning, drawn as a surface with a well. Four blue paths, labelled noisy descent, start at random points. One path descends into the well and stops where it meets a small dashed green ring near the bottom of the well, labelled stopping threshold, at a green point labelled solved. Below the landscape, Sudoku-Extreme boards: a stack labelled random walker, clues clamped, with a random guess in every blank cell, and the solved board." decoding="async">
+          </picture>
+          <canvas class="sp-canvas sp-canvas-reason" role="img" aria-label="Schematic energy landscape for reasoning, drawn as a surface with a well. Four blue paths, labelled noisy descent, start at random points. One path descends into the well and stops where it meets a small dashed green ring near the bottom of the well, labelled stopping threshold, at a green point labelled solved. Below the landscape, Sudoku-Extreme boards: a stack labelled random walker, clues clamped, with a random guess in every blank cell, and the solved board." hidden></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+  <figcaption><p><strong>CRAM trains at least 1,000&times; faster than looped models, and reasons with at least 282&times; less compute.</strong> Training directly lowers the energy of solved puzzles while raising the energy of incorrect solutions or "negative samples". Reasoning keeps the clues of a new puzzle clamped and runs several chains from random guesses, noisily lowering the energy one cell at a time, until the energy of one chain reaches a stopping threshold fitted to the training solutions. The boards are real Sudoku-Extreme puzzles.</p></figcaption>
+</figure>

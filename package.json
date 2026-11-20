@@ -9,11 +9,12 @@
   },
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build && puppeteer browsers install chrome && node scripts/print-cv.mjs",
+    "build": "astro build && npm run build-blog && puppeteer browsers install chrome && node scripts/print-cv.mjs",
+    "build-blog": "npm --prefix blog run build && rm -rf build/blog && cp -r blog/dist build/blog",
     "print-cv": "puppeteer browsers install chrome && node scripts/print-cv.mjs",
     "preview": "astro preview",
     "check": "astro check",
-    "deploy": "astro build && puppeteer browsers install chrome && node scripts/print-cv.mjs && gh-pages -d build -t",
+    "deploy": "npm run build && gh-pages -d build -t",
     "deploy-actions": "gh-pages -d build -t -r https://bhoov:${GITHUB_TOKEN}@github.com/bhoov/bhoov.github.io -u 'Ben Hoover <24350185+bhoov@users.noreply.github.com>'"
   },
   "dependencies": {

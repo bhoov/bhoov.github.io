@@ -1,0 +1,218 @@
+/* Inter and JetBrains Mono, the main site's fonts (bhoov.com). @import must come before every other rule. */
+@import url("https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&family=JetBrains+Mono:wght@400;500&display=swap");
+
+/* This blog's own styles, loaded after Bloggie's (bloggie/styles/site.css), so a rule here wins over the engine's.
+   Every .css file in src/styles/ is loaded on every page; change or delete these to suit the blog. */
+
+/* Writing styles that AGENTS.md suggests: <dfn>, <p class="standout">, a pull quote and a faint aside. */
+
+/* A quotation the story leans on, set apart from the prose: <blockquote class="pullquote"> holds the words as a
+   paragraph and the source in a <footer>. Larger italic type in the text color, the source small below it. */
+blockquote.pullquote {
+  margin: 2rem 0;
+  padding: 0.2rem 0 0.2rem 1.25rem;
+  border-left: 3px solid var(--text-primary);
+  color: var(--text-primary);
+  font-size: 1.28rem;
+  line-height: 1.5;
+  font-style: italic;
+}
+
+.pullquote p {
+  margin: 0;
+}
+
+.pullquote footer {
+  margin-top: 0.6rem;
+  font-family: var(--sans);
+  font-size: 0.85rem;
+  font-style: normal;
+  color: var(--text-secondary);
+}
+
+.pullquote footer::before {
+  content: '— ';
+}
+
+/* A key term at its definition, one the rest of the post depends on: <dfn>attention</dfn> in a post, where **bold** marks
+   every other defined term. Bold, with an amber marker under the lower part of the line; amber is no symbol role's
+   color (--role-*), so a marked word is never read as a colored symbol. */
+.wrap dfn {
+  font-style: normal;
+  font-weight: 700;
+  background: linear-gradient(transparent 60%, color-mix(in srgb, var(--series-4) 40%, transparent) 60%);
+  padding: 0 0.08em;
+}
+
+/* A line the argument turns on, set large and marked: <p class="standout">Are we ready?</p>. */
+.standout {
+  font: 600 clamp(1.7rem, 4.2vw, 2.2rem)/1.2 var(--serif);
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+  margin: 2.5rem 0 1.5rem;
+  padding: 0.15rem 0 0.15rem 1rem;
+  border-left: 5px solid var(--series-1);
+}
+
+/* A faint aside in the prose, a detail the reader may skip: <p class="faint">…</p>. */
+.faint {
+  font-size: 0.9rem;
+  color: var(--text-muted);
+}
+
+/* A figure taken from the paper as an image (<figure class="paper-fig">): it is drawn for a white page, so it keeps a
+   white card in dark mode too. */
+.paper-fig img {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: #fff;
+  border-radius: 6px;
+  padding: 0.6rem;
+  box-sizing: border-box;
+}
+
+/* ---------------------------------------------------------------------------------------------------------------
+   Matching the main site (bhoov.com): its fonts, its light colors, its sticky top bar and its type.
+   Bloggie's dark mode is kept as it is; the main site has no dark mode to match.
+   --------------------------------------------------------------------------------------------------------------- */
+
+:root {
+  --sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --serif: var(--sans); /* the main site sets everything in Inter, prose included */
+  --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+/* The main site's light palette. Only in light mode: in dark mode Bloggie's own tokens apply. */
+@media (prefers-color-scheme: light) {
+  :root:where(:not([data-theme="dark"])) {
+    --page: #fcfcfd;
+    --surface-1: #ffffff;
+    --text-primary: #0f1218;
+    --text-secondary: #4a505c;
+    --text-muted: #858b97;
+    --rule: #e6e8ec;
+  }
+}
+:root[data-theme="light"] {
+  --page: #fcfcfd;
+  --surface-1: #ffffff;
+  --text-primary: #0f1218;
+  --text-secondary: #4a505c;
+  --text-muted: #858b97;
+  --rule: #e6e8ec;
+}
+
+body {
+  font-size: 1.0625rem;
+  -webkit-font-smoothing: antialiased;
+}
+html,
+body {
+  overflow-x: clip; /* the top bar below spans the full window from inside the narrow column */
+}
+
+/* The "Ben Hoover / Blog" line becomes the main site's sticky top bar, full width with a blurred background. */
+.site-nav {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  height: 3.5rem;
+  margin: -2.25rem calc(50% - 50vw) 3rem;
+  padding: 0 max(1.5rem, calc(50vw - 33.5rem));
+  border-bottom: 1px solid color-mix(in srgb, var(--rule) 70%, transparent);
+  background: color-mix(in srgb, var(--page) 82%, transparent);
+  -webkit-backdrop-filter: saturate(1.4) blur(12px);
+  backdrop-filter: saturate(1.4) blur(12px);
+  font: 500 0.875rem var(--sans);
+  color: var(--text-muted);
+}
+.site-nav a:first-child {
+  color: var(--text-primary);
+  font-size: 0.95rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.site-nav a:hover {
+  color: var(--series-1);
+}
+.home-nav {
+  margin-bottom: 3rem;
+}
+
+/* Headings: the main site's tight, bold sans. */
+h1 {
+  font-family: var(--sans);
+  font-weight: 700;
+  letter-spacing: -0.035em;
+}
+h2,
+h3 {
+  letter-spacing: -0.02em;
+}
+.eyebrow {
+  font-family: var(--mono);
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  color: var(--series-1);
+}
+.lede {
+  color: var(--text-secondary);
+  font-size: 1.15rem;
+}
+
+/* The home page's post list: like the research rows on the main site. */
+.post-list time,
+.post-edited {
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.post-list h2 {
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+.post-list h2 a {
+  color: var(--text-primary);
+  text-decoration: none;
+}
+.post-list h2 a:hover {
+  color: var(--series-1);
+}
+.post-list p {
+  font-size: 0.95rem;
+  line-height: 1.6;
+}
+
+/* Tag chips: the main site's pill buttons; the chosen one is ink. */
+.post-filter .chip {
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+  transition: color 150ms, border-color 150ms, background 150ms;
+}
+.post-filter .chip:has(input:checked) {
+  border-color: var(--text-primary);
+  background: var(--text-primary);
+  color: var(--page);
+}
+.post-filter .chip:has(input:checked) .count {
+  color: color-mix(in srgb, var(--page) 70%, transparent);
+}
+
+/* The contents (Bloggie's .toc) is fixed to the window's top; place it below the sticky top bar (3.5rem). */
+@media (min-width: 75rem) {
+  .toc {
+    top: 5rem;
+    max-height: calc(100vh - 7rem);
+  }
+}
+@media (max-width: 74.99rem) {
+  .toc {
+    inset: 3.5rem 0 auto;
+  }
+}

@@ -15,6 +15,8 @@ Built with [Astro](https://astro.build/) and [MDX](https://mdxjs.com/), styled w
   `src/styles/global.css` has the color tokens (`--slate-400`, `--rose-900`, ...), a small reset and the base `h1` style.
   `src/styles/cv.css` has the classes shared by the CV entries.
   Everything else is in the `<style>` block of the component that uses it; Astro scopes those styles to the component.
+- `blog/` is the blog at `/blog/`, a separate Astro project made with [Bloggie](https://github.com/bhoov/bloggie), with its own npm `package.json`.
+  `pnpm build` builds it and copies it to `build/blog/`; `blog/README.md` explains how to write posts and change Bloggie.
 - `public/` is copied to the site root unchanged (images, icons, PDFs, `CNAME`).
 - Pages are built as `<name>.html` (`build.format: "file"` in `astro.config.mjs`), so `/cv` is served from `cv.html`.
 
@@ -30,13 +32,14 @@ Requires Node 22 or later and pnpm (`corepack enable` provides the version pinne
 
 ```sh
 pnpm install
+npm --prefix blog install   # the blog's packages (blog/ uses npm)
 pnpm dev        # dev server with live reload
 pnpm build      # build the site into build/ and print the CV PDF
 pnpm preview    # serve build/
 pnpm check      # type-check .astro files
 ```
 
-`pnpm build` runs `astro build` and then `pnpm print-cv`.
+`pnpm build` runs `astro build`, builds the blog into `build/blog/`, and then runs `pnpm print-cv`.
 `print-cv` serves `build/` with Astro's preview server, prints `/cv` with Puppeteer, and writes `cv-pdfs/benjamin-hoover-cv.pdf` into both `build/` and `public/`.
 Commit the updated `public/` copy so the repository holds the current PDF.
 Puppeteer downloads Chrome into `.cache/puppeteer/` (gitignored) on first use.

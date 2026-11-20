@@ -1,0 +1,67 @@
+/* The CRAM post's Maze-Hard figure (#fig-maze-hard, maze-hard-figure.html, run by maze-hard-figure.js): one maze and
+   the energy plot beside it (under it on a phone). Every class is prefixed mh-. Colours: the site's figure variables and
+   those of the puzzles figure (green: the path at the stop; blue: cells on during the search), and --mh-field, the tint
+   of the hidden layer (the puzzles figure's purple, the first graph colour). The still's SVG classes (s-*) are styled
+   by puzzles-figure.css, which is loaded on the same page. */
+.cram-fig .mh-fig { --pz-green: #3c9a5f; --pz-blue: var(--series-1, #2f6fb0); --pz-orange: #e8873a; --pz-square: #f1ece4;
+  --pz-c1: #6a58b0; --pz-c2: #e9c45a; --pz-c3: #d98fb4; --pz-field: #6a58b0;
+  font: 400 14px/1.4 var(--fig-sans); color: var(--ink); }
+
+.cram-fig .mh-bar { display: flex; align-items: center; gap: 12px; min-height: 32px; margin: 0 0 12px; }
+.cram-fig .mh-play { flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 6px; font: 500 13px/1 var(--fig-sans); color: var(--ink); background: none; border: 1px solid var(--axis); border-radius: 999px; padding: 7px 13px 7px 11px; cursor: pointer; }
+.cram-fig .mh-play[hidden] { display: none; }
+.cram-fig .mh-play:hover { border-color: var(--ink); }
+.cram-fig .mh-icon { width: 10px; height: 10px; fill: var(--accent); }
+.cram-fig .mh-icon-stop, .cram-fig .mh-fig[data-mh-state="playing"] .mh-icon-play { display: none; }
+.cram-fig .mh-fig[data-mh-state="playing"] .mh-icon-stop { display: block; }
+.cram-fig .mh-status { min-width: 0; margin: 0; font-size: 13px; line-height: 1.35; color: var(--muted); }
+.cram-fig .mh-status b { font-weight: 600; color: var(--ink); }
+
+/* the maze (a square, 30 x 30 cells need the width) and, beside it, the plot and its key */
+.cram-fig .mh-body { display: grid; grid-template-columns: minmax(0, 46fr) minmax(0, 54fr); gap: 26px; align-items: start; }
+.cram-fig .mh-panel { position: relative; min-width: 0; }
+.cram-fig .mh-hit { display: block; box-sizing: border-box; width: 100%; margin: 0; padding: 0 0 2px; border: 0; background: none; font: inherit; color: inherit; text-align: center; border-radius: 10px; }
+.cram-fig .mh-live .mh-hit { cursor: pointer; }
+.cram-fig .mh-name { display: block; padding: 0 30px; font-size: 14px; font-weight: 500; line-height: 26px; }
+.cram-fig .mh-draw { margin-top: 4px; }
+.cram-fig .mh-canvas { display: block; width: 100%; aspect-ratio: 1; }
+.cram-fig .mh-note { display: block; min-height: 2.7em; margin-top: 6px; font-size: 12.5px; line-height: 1.35; color: var(--muted); font-variant-numeric: tabular-nums; }
+.cram-fig .mh-note b { font-weight: 600; }
+.cram-fig .mh-note .pz-ok { color: var(--pz-green); }
+.cram-fig .mh-note .pz-fail { color: var(--pz-orange); }
+.cram-fig .mh-shuffle { position: absolute; z-index: 1; top: 0; left: 0; width: 26px; height: 26px; padding: 4px; border: 0; border-radius: 50%; background: none; color: var(--muted); opacity: .75; cursor: pointer; }
+.cram-fig .mh-shuffle svg { display: block; width: 18px; height: 18px; }
+.cram-fig .mh-shuffle:hover { opacity: 1; color: var(--ink); background: var(--pz-square); }
+.cram-fig :is(.mh-play, .mh-shuffle, .mh-hit):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.cram-fig .mh-side { min-width: 0; padding-top: 26px; }
+.cram-fig .mh-plot { display: block; width: 100%; height: 205px; }
+.cram-fig .mh-phase { transition: opacity .3s ease; }
+.cram-fig .mh-phase + .mh-phase { margin-top: 10px; }
+/* the phase that is not playing: faint, colours kept (as the puzzles figure) */
+.cram-fig .mh-phase[data-mh-dim] { opacity: .6; }
+.cram-fig .mh-note .mh-p1 { color: var(--pz-field); }
+.cram-fig .mh-note .mh-p2 { color: var(--pz-blue); }
+.cram-fig .mh-key { margin: 8px 0 0; font-size: 12.5px; line-height: 1.5; color: var(--muted); }
+.cram-fig .mh-k { display: inline-block; margin-right: 14px; white-space: nowrap; }
+.cram-fig .mh-swatch { display: inline-block; width: 10px; height: 10px; margin: 0 5px 0 0; border-radius: 2px; vertical-align: -1px; }
+.cram-fig .mh-swatch-field { background: var(--pz-field); opacity: .55; }
+.cram-fig .mh-swatch-on { background: var(--pz-blue); opacity: .6; }
+.cram-fig .mh-swatch-path { background: var(--pz-green); }
+
+/* the still (no JavaScript, or no data): its SVG in the canvases' boxes; the script marks the figure .mh-live */
+.cram-fig .mh-fig:not(.mh-live) :is(.mh-canvas, .mh-plot, .mh-play) { display: none; }
+.cram-fig .mh-fig.mh-live :is(.pz-still, .mh-plot-still) { display: none; }
+.cram-fig .mh-fig .pz-still { display: block; width: 100%; height: auto; }
+.cram-fig .mh-draw .pz-still { aspect-ratio: 1; }
+.cram-fig .mh-fig .pz-still-plot-narrow { display: none; }
+
+@media (width <= 640px) {
+  .cram-fig .mh-body { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .cram-fig .mh-side { padding-top: 0; }
+  .cram-fig .mh-plot { height: 180px; }
+  .cram-fig .mh-fig .pz-still-plot-wide { display: none; }
+  .cram-fig .mh-fig .pz-still-plot-narrow { display: block; }
+}
+@media (prefers-reduced-motion: reduce) { .cram-fig .mh-phase { transition: none; } }
+.wrap .cram-fig#fig-maze-hard:focus { outline: none; } /* focused by the puzzles figure's link, for screen readers */
