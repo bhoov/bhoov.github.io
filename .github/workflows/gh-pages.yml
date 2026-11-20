@@ -40,6 +40,8 @@ jobs:
       - run: npm ci --no-audit --no-fund # the blog (blog/) is a separate npm project, built by `pnpm run build`
         working-directory: blog
       - run: pnpm run build
+        env:
+          GITHUB_TOKEN: ${{secrets.GITHUB_TOKEN}} # the build fetches GitHub star counts for Code links (src/lib/github.ts)
       - run: pnpm run deploy-actions
         env: 
           GITHUB_TOKEN: ${{secrets.GITHUB_TOKEN}}
