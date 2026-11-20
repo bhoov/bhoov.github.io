@@ -113,7 +113,10 @@ export default defineConfig({
     // The engine as an npm package (node_modules/bloggie/) is source, not a dependency to pre-bundle or leave to Node:
     // Vite compiles its .astro and .svelte files, applies `@/` in them, and keeps one copy of each module.
     optimizeDeps: { include: ['d3', 'katex'], exclude: ['bloggie'] },
-    ssr: { noExternal: ['bloggie'] },
+    // @astrojs/svelte 9.1 moved its server renderer to @astrojs/svelte-renderer. Left to Node, that package loads its own
+    // copy of svelte/server, and a figure compiled by Vite reads the component context from Vite's copy: under
+    // `npm run dev`, every server-rendered Svelte figure fails with "Cannot read properties of null (reading 'function')".
+    ssr: { noExternal: ['bloggie', '@astrojs/svelte-renderer'] },
     // The dev server watches the whole project: not the Python environment, or what a post's runs write.
     server: { watch: { ignored: ['**/.venv/**', '**/__pycache__/**', '**/_experiments/runs/**', '**/_experiments/logs/**'] } },
   },
