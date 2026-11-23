@@ -107,40 +107,30 @@ body {
   font-size: 1.0625rem;
   -webkit-font-smoothing: antialiased;
 }
-html,
-body {
-  overflow-x: clip; /* the top bar below spans the full window from inside the narrow column */
+
+/* The top bar is the main site's own (src/Header.astro). Its mark keeps the light colors on a light page; in dark mode
+   the inner rings lighten and the minimum turns near-white, as in the site's favicon (public/favicon.svg). */
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme="light"])) {
+    --mark-b: #79b98b;
+    --mark-c: #b48aff;
+    --mark-minimum: #e6f0ff;
+  }
+}
+:root[data-theme="dark"] {
+  --mark-b: #79b98b;
+  --mark-c: #b48aff;
+  --mark-minimum: #e6f0ff;
 }
 
-/* The "Ben Hoover / Blog" line becomes the main site's sticky top bar, full width with a blurred background. */
-.site-nav {
-  position: sticky;
-  top: 0;
-  z-index: 20;
-  display: flex;
-  align-items: center;
-  gap: 0.4rem;
-  height: 3.5rem;
-  margin: -2.25rem calc(50% - 50vw) 3rem;
-  padding: 0 max(1.5rem, calc(50vw - 33.5rem));
-  border-bottom: 1px solid color-mix(in srgb, var(--rule) 70%, transparent);
-  background: color-mix(in srgb, var(--page) 82%, transparent);
-  -webkit-backdrop-filter: saturate(1.4) blur(12px);
-  backdrop-filter: saturate(1.4) blur(12px);
-  font: 500 0.875rem var(--sans);
-  color: var(--text-muted);
+/* Space above the first line of a page, as on the main site's work pages (2.5rem on phones, 3.5rem from 768px). */
+.wrap {
+  padding-top: 2.5rem;
 }
-.site-nav a:first-child {
-  color: var(--text-primary);
-  font-size: 0.95rem;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-}
-.site-nav a:hover {
-  color: var(--series-1);
-}
-.home-nav {
-  margin-bottom: 3rem;
+@media (min-width: 768px) {
+  .wrap {
+    padding-top: 3.5rem;
+  }
 }
 
 /* Headings: the main site's tight, bold sans. */
@@ -204,7 +194,7 @@ h3 {
   color: color-mix(in srgb, var(--page) 70%, transparent);
 }
 
-/* The contents (Bloggie's .toc) is fixed to the window's top; place it below the sticky top bar (3.5rem). */
+/* The contents (Bloggie's .toc) is fixed to the window's top; place it below the site's sticky top bar (3.5rem). */
 @media (min-width: 75rem) {
   .toc {
     top: 5rem;
