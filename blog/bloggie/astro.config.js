@@ -19,6 +19,7 @@ import remarkSlideHeadings, { rehypeSlideBoxes } from './lib/slide-headings.js'
 import rehypeMathPunctuation from './lib/math-punctuation.js'
 import postDownloads from './scripts/export/dev.js'
 import slideEditor from './editor/integration.js'
+import deckModules from './lib/deck-modules.js'
 import liveUpdate from './live/integration.js'
 import jumpToSource from './jump/integration.js'
 import { rehypeSourcePositions, withMathPositions } from './jump/annotate.js'
@@ -105,7 +106,9 @@ export default defineConfig({
   // `@/` is src/, so posts import `@/figures/attention-walk/AttentionWalk.svelte` instead of ../../../ paths; `@bloggie/` is
   // bloggie/, the engine (`@bloggie/components/Cite.astro`, a post's `layout: '@bloggie/layouts/Post.astro'`).
   vite: {
-    plugins: [svelteCssInDev(), blogInVite()],
+    // deck-modules: under `npm run dev`, each slide of a deck is compiled as a module of its own, so an edit compiles
+    // only the slides it changed (BLOGGIE_DECK_MODULES=0 compiles the whole deck, as the build does).
+    plugins: [svelteCssInDev(), blogInVite(), ...(process.env.BLOGGIE_DECK_MODULES === '0' ? [] : [deckModules()])],
     resolve: { alias: { '@': fileURLToPath(new URL('src', blog)), '@bloggie': fileURLToPath(engine).replace(/\/$/, '') } },
     build: { assetsInlineLimit: 0 }, // keep imported files (e.g. a figure's JSON parameters) as real, linkable files
     // Pre-bundle the figures' dependencies at dev-server start. Found later, at a figure's first
