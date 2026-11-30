@@ -1,0 +1,1 @@
+var e={primary:`var(--text-primary)`,secondary:`var(--text-secondary)`,muted:`var(--text-muted)`,grid:`var(--grid)`,axis:`var(--axis)`,surface:`var(--surface-1)`};export{e as t};

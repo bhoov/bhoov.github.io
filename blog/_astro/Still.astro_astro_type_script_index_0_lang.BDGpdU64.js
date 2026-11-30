@@ -1,0 +1,1 @@
+addEventListener(`beforeprint`,()=>document.querySelectorAll(`img.still`).forEach(e=>{e.loading=`eager`}));
