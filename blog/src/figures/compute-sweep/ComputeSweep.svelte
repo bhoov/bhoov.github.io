@@ -8,8 +8,10 @@
   It enters once, when about half of it is on screen (Hugh's request, against the blog's play-button rule): the looped
   models' curves sweep in from left to right, CRAM's curve draws in far to the left, the top 2% of the lower panel lifts
   off into the zoomed upper panel, and the arrow draws from EBR to CRAM. Replay plays it again. On a slide
-  (medium="slide"), it plays each time its slide is shown. The server render, and
-  a reader who prefers reduced motion, show the finished figure.
+  (medium="slide"), the deck's clicks play it in three parts: the slide opens on empty axes; click 1 sweeps in the looped
+  models, click 2 draws CRAM, and click 3 lifts the top 2% into the upper panel and draws the arrow. Three hidden
+  .step elements in the figure give the deck its three clicks (bloggie/lib/slides.js marks them .shown); going back shows
+  a part's end at once. The server render, and a reader who prefers reduced motion, show the finished figure.
 
   <ComputeSweep client:visible data={computeSweep} />
   data: data/compute-sweep.json, written by make-data.mjs.
@@ -51,7 +53,7 @@
 
   let width = $state(720)
   const slide = $derived(medium === 'slide')
-  const M = { top: 10, right: 14, bottom: 40, left: 40 }
+  const M = $derived(slide ? { top: 10, right: 14, bottom: 62, left: 60 } : { top: 10, right: 14, bottom: 40, left: 40 })
   const TOP = $derived(slide ? 120 : 118)
   const GAP = 22
   const LOW = $derived(slide ? 230 : 236)
@@ -77,7 +79,9 @@
   const lift = $derived(phase('lift'))
   const arrow = $derived(phase('arrow'))
   const late = $derived(clamp01((lift - 0.6) / 0.4)) // the upper panel's ticks and labels, once it has nearly grown
-  const sweepX = $derived(lerp(0.3 * iw, iw + 12, sweep)) // the right edge of the looped models' reveal
+  // On a slide, the number of the deck's clicks shown (0 to 3), and whether the looped models are on screen yet.
+  let clicks = $state(3)
+  const sweepX = $derived(slide && clicks === 0 ? -12 : lerp(0.3 * iw, iw + 12, sweep)) // the right edge of the looped models' reveal
 
   // The upper panel grows out of the lower panel's top-2% band: from the band's place and height to its own.
   const band = $derived({ top: TOP + GAP, h: 0.02 * LOW })
@@ -126,6 +130,19 @@
   let figure = $state()
   let canPlay = $state(false)
   let raf = 0
+  // One part of the entrance, on a slide: t runs from t0 to t1; the last part ends on the finished figure.
+  function playPart(t0, t1) {
+    cancelAnimationFrame(raf)
+    hover = null
+    const start = performance.now()
+    t = t0
+    const tick = (now) => {
+      t = t0 + (now - start) / 1000
+      if (t < t1) raf = requestAnimationFrame(tick)
+      else t = t1 >= END ? Infinity : t1
+    }
+    raf = requestAnimationFrame(tick)
+  }
   function play() {
     cancelAnimationFrame(raf)
     hover = null
@@ -144,17 +161,26 @@
     t = 0 // hidden until it is seen; the figure hydrates a screen before the reader reaches it
     // On a slide, it plays each time its slide is shown. A deck stacks its slides and hides all but one, which an
     // IntersectionObserver cannot see: watch the slide's active class (bloggie/lib/slides.js) instead.
+    // On a slide, the deck's clicks play it in three parts (the three .cs-step elements). A deck stacks its slides and
+    // hides all but one, which an IntersectionObserver cannot see: watch the slide's active class and the steps' shown
+    // class (bloggie/lib/slides.js) instead. One click forward plays its part; any other change (arriving, going back)
+    // shows the end of the part at once.
     const deckSlide = slide && figure.closest('.slide')
     if (deckSlide) {
-      let shown = false
+      const PARTS = [[0, 0], [0, PHASES.sweep[0] + PHASES.sweep[1]], [PHASES.cram[0], PHASES.cram[0] + PHASES.cram[1]], [PHASES.lift[0], END]]
+      const steps = [...figure.querySelectorAll('.cs-step')]
+      let active = false
       const sync = () => {
         const now = deckSlide.classList.contains('active')
-        if (now && !shown) play()
-        if (!now && shown) { cancelAnimationFrame(raf); t = 0 }
-        shown = now
+        const n = steps.filter((s) => s.classList.contains('shown')).length
+        if (now && active && n === clicks + 1) { clicks = n; playPart(...PARTS[n]) }
+        else if (n !== clicks || now !== active) { cancelAnimationFrame(raf); clicks = n; t = n === 3 ? Infinity : PARTS[n][1] }
+        active = now
       }
       const mo = new MutationObserver(sync)
       mo.observe(deckSlide, { attributes: true, attributeFilter: ['class'] })
+      steps.forEach((s) => mo.observe(s, { attributes: true, attributeFilter: ['class'] }))
+      clicks = -1
       sync()
       return () => { mo.disconnect(); cancelAnimationFrame(raf) }
     }
@@ -168,7 +194,8 @@
 
 <figure class="viz cs-fig" data-medium={medium} data-hover={active ?? ''} data-playing={done ? null : ''} bind:this={figure}>
   <!-- at the top left, on its own row, where the other figures of the post have their Play button -->
-  {#if canPlay}<div class="cs-controls"><button type="button" class="replay" onclick={play} disabled={!done}>↻ Replay</button></div>{/if}
+  {#if canPlay && !slide}<div class="cs-controls"><button type="button" class="replay" onclick={play} disabled={!done}>↻ Replay</button></div>{/if}
+  {#if slide}{#each [1, 2, 3] as k (k)}<span class="step cs-step" aria-hidden="true"></span>{/each}{/if}
   <div class="cs-legend">
     {#each methods as m (m.name)}
       <button type="button" class:dim={dim(m)} title={m.full} onpointerenter={() => (picked = m.name)} onpointerleave={() => (picked = null)}
@@ -262,11 +289,11 @@
 
         {#each xticks as e}
           {#if !narrow || e % 2 === 0}
-            <text x={x(10 ** (e + 9))} y={TOP + GAP + LOW + 15} text-anchor="middle" class="tick-label" style:fill={ink.muted}>{tickText(e)}</text>
+            <text x={x(10 ** (e + 9))} y={TOP + GAP + LOW + (slide ? 20 : 15)} text-anchor="middle" class="tick-label cs-xtick" style:fill={ink.muted}>{tickText(e)}</text>
           {/if}
         {/each}
-        <text x={iw / 2} y={TOP + GAP + LOW + 32} text-anchor="middle" class="tick-label" style:fill={ink.secondary}>Gflop per puzzle (mean, log scale)</text>
-        <text transform="translate({-30},{TOP + GAP + LOW / 2}) rotate(-90)" text-anchor="middle" class="tick-label" style:fill={ink.secondary}>puzzles solved (%)</text>
+        <text x={iw / 2} y={TOP + GAP + LOW + (slide ? 48 : 32)} text-anchor="middle" class="tick-label cs-axis" style:fill={ink.secondary}>Gflop per puzzle (mean, log scale)</text>
+        <text transform="translate({slide ? -44 : -30},{TOP + GAP + LOW / 2}) rotate(-90)" text-anchor="middle" class="tick-label cs-axis" style:fill={ink.secondary}>puzzles solved (%)</text>
 
         {#if done}
           {#each panels as P (P.key)}
@@ -309,6 +336,13 @@
 <style>
   .cs-plot {
     position: relative;
+  }
+  /* the deck's three clicks on a slide (see the comment at the top); they take no room */
+  .cs-step {
+    position: absolute;
+    width: 0;
+    height: 0;
+    overflow: hidden;
   }
   .cs-plot svg {
     display: block;
@@ -469,9 +503,30 @@
   .cs-tip .who {
     margin-top: 0.15rem;
   }
-  /* a slide shows the chart only; the presenter says the ratios */
-  .cs-fig[data-medium='slide'] .cs-table {
+  /* a slide shows the chart only; the presenter says the ratios. Each curve is labelled beside it, so there is no legend */
+  .cs-fig[data-medium='slide'] .cs-table,
+  .cs-fig[data-medium='slide'] .cs-legend button {
     display: none;
+  }
+  /* what is left of the legend on a slide: the small key to solid and dashed lines, at the right */
+  .cs-fig[data-medium='slide'] .cs-legend {
+    justify-content: flex-end;
+    font-size: 14px;
+    margin-bottom: 0.2rem;
+  }
+  /* on a slide, larger axis text and curve labels, to read from the back of the room */
+  .cs-fig[data-medium='slide'] .cs-xtick {
+    font-size: 14px;
+  }
+  .cs-fig[data-medium='slide'] .cs-axis {
+    font-size: 17px;
+    font-weight: 700;
+  }
+  .cs-fig[data-medium='slide'] .cs-label {
+    font-size: 16px;
+  }
+  .cs-fig[data-medium='slide'] .cs-label.cram {
+    font-size: 18px;
   }
   .cs-table {
     margin-top: 0.6rem;

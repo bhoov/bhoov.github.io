@@ -4,7 +4,7 @@ title: Reasoning at Hyperspeed
 eyebrow: Classical Energies Learn to Reason 1,000x Faster than Looped Models
 author: Benjamin Hoover, Hugh Blayney and James C. R. Whittington
 date: 2026-11-19
-edited: 2026-11-27
+edited: 2026-11-30
 tags: [wip]
 # The hand-written figures load their scripts, worker and data at run time, which the one-file download cannot hold.
 downloads: false
@@ -371,14 +371,22 @@ The halting rules of HRM, TRM, EqR, TRMP and EBR each stop at an incorrect board
 
 </figcaption>
 
-| Stopping rule | Sudoku: wrong stops (%) | Maze: wrong stops (%) |
-| --- | ---: | ---: |
-| HRM halting head | 0.62 | 0.16 |
-| TRM halting head | 2.37 | 3.54 |
-| EqR halting head | 1.61 | 1.06 |
-| TRMP halting head | 0.05 | 0.73 |
-| EBR gradient-norm stop | 0.21 | none |
-| **CRAM energy threshold** | **0.00** | **0.00** |
+<table>
+<thead>
+<tr><th></th><th colspan="2" class="group">Wrong stops (%)</th></tr>
+<tr><th>Stopping rule</th><th>Sudoku</th><th>Maze</th></tr>
+</thead>
+<tbody>
+<tr><td>HRM halting head</td><td>0.62</td><td>0.16</td></tr>
+<tr><td>TRM halting head</td><td>2.37</td><td>3.54</td></tr>
+<tr><td>EqR halting head</td><td>1.61</td><td>1.06</td></tr>
+<tr><td>TRMP halting head</td><td>0.05</td><td>0.73</td></tr>
+<tr><td>EBR gradient-norm stop</td><td>0.21</td><td>–<sup>*</sup></td></tr>
+<tr class="ours"><td><strong>CRAM energy threshold</strong></td><td><strong>0.00</strong></td><td><strong>0.00</strong></td></tr>
+</tbody>
+</table>
+
+<p class="table-note"><sup>*</sup> EBR's gradient-norm stop does not work on Maze-Unique: its gradient norm stays near 2 even at correct mazes, so EBR's published maze protocol runs a fixed number of segments.</p>
 
 </figure>
 

@@ -269,6 +269,15 @@ function init(root) {
       b.addEventListener('click', () => { for (const p of panels) shufflePanel(p); announce('Another puzzle from the test set for each task, unsolved.') })
       word.replaceWith(b)
     }
+    // bhoov.com/blog change: on a slide, where the caption (and its "shuffle") and the Play bar are hidden, a faint Shuffle button
+    // in the figure's corner draws another test puzzle for each of the four tasks, unsolved (styled in cram-site.css).
+    if (fig.closest('.slide')) {
+      const all = document.createElement('button')
+      all.type = 'button'; all.className = 'pz-shuffle-all'; all.innerHTML = SHUFFLE_ICON + '<span>Shuffle</span>'
+      all.setAttribute('aria-label', 'Another puzzle from the test set for each of the four tasks')
+      all.addEventListener('click', () => { stopTogether(); stopPlay(true); for (const p of panels) shufflePanel(p); announce('Another puzzle from the test set for each task, unsolved.') })
+      fig.append(all)
+    }
     playBtn.hidden = false
     status.textContent = ''
     fig.classList.add('pz-live')

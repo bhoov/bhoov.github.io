@@ -206,3 +206,26 @@ h3 {
     inset: 3.5rem 0 auto;
   }
 }
+
+/* Tables of numbers (figure.num-table): the row of our method, CRAM, tinted blue as in the results tables
+   (src/figures/results-table): a row marked .ours, or a Markdown row whose label is bold. A group header (th.group)
+   spans the columns it names; a note under a table (p.table-note) explains a mark in it. */
+.num-table tbody tr:is(.ours, :has(> td:first-child > strong)) > * {
+  background: color-mix(in srgb, var(--series-1) 10%, transparent);
+}
+.num-table tr.ours > :first-child {
+  white-space: nowrap;
+}
+.num-table th.group {
+  text-align: center !important;
+  border-bottom: 1px solid var(--rule);
+}
+.num-table .table-note {
+  margin: 0.5rem 0 0;
+  font: 0.8rem/1.45 var(--sans);
+  color: var(--text-muted);
+}
+.slide .num-table .table-note {
+  max-width: 40em;
+  font-size: 22px;
+}

@@ -40,6 +40,8 @@ const assets = `${import.meta.env.BASE_URL.replace(/\/?$/, '/')}posts/cram/site-
 let html = source.replace(/<!--[\s\S]*?-->/g, '').replaceAll('../../assets/posts/cram/', assets).trim()
 const explainer = html.startsWith('<details')
 if (slide && explainer) html = html.replace(/<details class="cram-explainer" id="[^"]*"/, '<details open class="cram-explainer"')
+// A deck has none of the post's ids, so on a slide an in-page link keeps its text and loses its target.
+if (slide) html = html.replace(/<a href="#[^"]*">([\s\S]*?)<\/a>/g, '$1')
 const key = slide && explainer ? `${name}-${part ?? 'all'}-${Math.random().toString(36).slice(2, 8)}` : undefined
 const id = /\bid="([^"]+)"/.exec(html)?.[1]
 const script = SCRIPTS[name] && `${assets}${SCRIPTS[name]}`

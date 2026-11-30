@@ -2,7 +2,8 @@
   The paper's Table 2: each model's test accuracy, nonzero parameters, inference flop per puzzle and fit time on
   Sudoku-Extreme and Maze-Unique. The CRAM row is highlighted; the hand-set row
   (weights set by hand from the rules, no training) is gray, as in the paper. On a narrow screen a switch shows one
-  task at a time, as on a slide (medium="slide"), where `task` picks the first one shown. Nothing animates.
+  task at a time, as on a slide (medium="slide"), where `task` picks the first one shown; task="both" shows both tasks
+  on a slide. Nothing animates.
 
   <ResultsTable client:visible data={resultsTable} />
   data: data/results-table.json, written by make-data.mjs from RESULTS.md of the code repository.
@@ -198,8 +199,8 @@
       display: none;
     }
   }
-  /* a slide: one task (the `task` prop) and its slide, so the table's text is large enough for a room; the notes are
-     said, not shown */
+  /* a slide: one task (the `task` prop) and its slide, so the table's text is large enough for a room, or both tasks
+     (task="both"); the notes are said, not shown */
   .rt-fig[data-medium='slide'][data-task='sudoku'] .maze,
   .rt-fig[data-medium='slide'][data-task='maze'] .sudoku,
   .rt-fig[data-medium='slide'] .rt-notes {

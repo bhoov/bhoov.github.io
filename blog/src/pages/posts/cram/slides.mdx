@@ -9,6 +9,8 @@ import ComputeSweep from '@/figures/compute-sweep/ComputeSweep.svelte'
 import computeSweep from './data/compute-sweep.json'
 import ResultsTable from '@/figures/results-table/ResultsTable.svelte'
 import resultsTable from './data/results-table.json'
+import MultiSolutionTable from '@/figures/multi-solution-table/MultiSolutionTable.astro'
+import multiSolution from './data/multi-solution.json'
 import LinePanels from '@/figures/line-panels/LinePanels.svelte'
 import difficulty from './data/difficulty.json'
 import dataEfficiency from './data/data-efficiency.json'
@@ -227,37 +229,57 @@ Cells with **high local energy** change first
 
 <Notes>The slide starts on four unsolved puzzles. Click once: they play one at a time, with the energy of each search under them. The trained CRAM weights for each task run in the browser and lower their energy until they stop. Click a puzzle to replay it. Sudoku-Extreme, Maze-Unique, N-Queens 8x8 and graph colouring with 10 nodes. The playback is slowed: about 10x for Sudoku, about 5,000x for Maze-Unique, and more than 10,000x for N-Queens and graph colouring.</Notes>
 
-## [demo zoom=1.9] Sudoku: More Accurate, 1,000× Faster to Train
+## [text titleStyle="translate: 0px -20px"] Seven Looped Baselines
 
-<div class="wrap cram-slide"><figure class="cram-fig"><ResultsTable client:load data={resultsTable} task="sudoku" /></figure></div>
+<Box style="font-size: 44px; margin-top: 24px; translate: 30px 0px" inner="li > strong { display: inline-block; width: 3.4em } li > span.year { margin-left: 0.4em; color: var(--text-muted) }">
+- **HRM** Hierarchical Reasoning Model <span class="year">2025</span>
+- **TRM** Tiny Recursive Model <span class="year">2025</span>
+- **GRAM** Generative Recursive Reasoning <span class="year">2026</span>
+- **EqR** Equilibrium Reasoners <span class="year">2026</span>
+- **FRM** Flow Reasoning Models <span class="year">2026</span>
+- **TRMP** Tiny Recursive Message Passing <span class="year">2026</span>
+- **EBR** Energy-Based Reasoners <span class="year">2026</span>
+</Box>
 
-<Notes>Test set: 412,786 Sudoku-Extreme puzzles. Solved: mean and SD over three training runs. Params: nonzero parameters. A dagger marks a published accuracy, shown where our reproduction scored lower. The hand-set row has weights set by hand from the rules. CRAM's fit time is the median of seven complete fits.</Notes>
+<Box style="font-size: 36px; color: var(--text-secondary); translate: 30px 0px">
+Each **retrained** with its authors' code and recipe
+</Box>
 
-## [demo zoom=1.9] Maze: More Accurate, 1,000× Faster to Train
+<Notes>HRM and TRM made looped reasoning popular; the five 2026 models are variants of them. EqR trains its loop to converge to attractors and adds restarts, GRAM samples trajectories, FRM treats the loop as a flow, TRMP selects the best of 64 rollouts, and EBR treats its recurrent reasoner as an energy-based model. Each baseline was retrained with its authors' code and recipe on one H200, and scored with its published inference setting. In the results that follow, TRMP is the most accurate looped model, and EBR is the comparison for compute.</Notes>
 
-<div class="wrap cram-slide"><figure class="cram-fig"><ResultsTable client:load data={resultsTable} task="maze" /></figure></div>
+## [demo zoom=1.6] More Accurate, 1000× Faster to Train
 
-<Notes>Test set: 1,000 Maze-Unique mazes. CRAM has 18 nonzero parameters here, and the hand-set energy 3.</Notes>
+<div class="wrap cram-slide" style="scale: 1.151; translate: 37px 11px"><figure class="cram-fig"><ResultsTable client:load data={resultsTable} task="both" /></figure></div>
+
+<Notes>Test sets: 412,786 Sudoku-Extreme puzzles and 1,000 Maze-Unique mazes. Solved: mean and SD over three training runs. Params: nonzero parameters; on Maze-Unique, CRAM has 18 and the hand-set energy 3. A dagger marks a published accuracy, shown where our reproduction scored lower. The hand-set row has weights set by hand from the rules. CRAM's fit time is the median of seven complete fits.</Notes>
+
+## [demo zoom=1.45] N-Queens and Graph Colouring: Seconds, Not Hours
+
+<div class="wrap cram-slide" style="scale: 1.184; translate: 0px 50px"><figure class="cram-fig"><MultiSolutionTable data={multiSolution} /></figure></div>
+
+<Notes>These tasks have many valid answers for each input, so the sampling models have two rows. N = 1 keeps one sample. N = 20 keeps the best of 20: the majority vote for GRAM, the lowest-energy sample for EBR and CRAM. HRM and TRM are deterministic, so they have one row. Solved: test inputs whose kept answer is valid. Conflicts: edges whose two vertices have the same colour, summed over the test graphs; lower is better. Cov@20: the share of each input's solutions that the 20 samples find, so it measures diversity. Bold: the best learned value of each column. CRAM is best or within a few points of the best on every column, against EBR, the strongest looped model here, with about 10,000 times fewer parameters, and it trains in seconds instead of hours. A dagger marks a published accuracy, shown where our reproduction scored lower. Test sets are GRAM's; mean over three training runs (paper, Table 2).</Notes>
 
 ## [demo zoom=1.35] Same Accuracy With 282× Fewer Operations
 
 <div class="wrap cram-slide"><figure class="cram-fig"><ComputeSweep client:load data={computeSweep} /></figure></div>
 
-<Notes>The chart plays each time this slide opens; Replay plays it again. Each curve is one method's most accurate setting at each compute budget, on 10,000 Sudoku-Extreme test puzzles, as the mean of three training runs. The upper panel zooms into the top 2%. The arrow runs from EBR, the nearest looped model, at its best accuracy, to the cheapest CRAM setting that matches it: 282x fewer flop. Against EqR the ratio is 128,000x. The counts include the whole search, every chain.</Notes>
+<Notes>Three clicks: the looped models sweep in along the lower axis, then CRAM draws in far to the left, then the top 2% lifts into the upper panel and the arrow draws from EBR to CRAM. Each curve is one method's most accurate setting at each compute budget, on 10,000 Sudoku-Extreme test puzzles, as the mean of three training runs. The upper panel zooms into the top 2%. The arrow runs from EBR, the nearest looped model, at its best accuracy, to the cheapest CRAM setting that matches it: 282x fewer flop. Against EqR the ratio is 128,000x. The counts include the whole search, every chain.</Notes>
 
-## [demo zoom=1.25] The Energy Tells the Search When to Stop
+## [demo zoom=1.25 pinned=true titleStyle="font-size: 60px"] Energy Enables Adapatable Compute
 
-<div class="wrap cram-slide"><figure class="cram-fig"><LinePanels client:load data={difficulty} label="Sudoku-Extreme FLOPs per puzzle and accuracy, by difficulty rating" /></figure></div>
+<div class="wrap cram-slide" style="translate: 45px 96px; width: 1190px"><figure class="cram-fig"><LinePanels client:load data={difficulty} emphasis={0} label="Sudoku-Extreme FLOPs per puzzle and accuracy, by difficulty rating" /></figure></div>
 
 <Notes>The 10,000 Sudoku-Extreme test puzzles binned by the dataset's difficulty rating. CRAM's median compute grows 22x from the easiest bin to the hardest, and its accuracy stays at 100%. FRM spends the same compute on every puzzle, and its accuracy falls on hard puzzles. EBR has a stopping rule, but its compute barely changes.</Notes>
 
-## [table size=40] Only CRAM Never Stops at a Wrong Answer
+## [table size=40] CRAM Never Stops at a Wrong Answer
 
+<Box style="scale: 1.11">
 <PostTable id="tbl-halting" />
+</Box>
 
 <Notes>Wrong stops: the share of the puzzles a rule stopped on where the board was incorrect. HRM, TRM, EqR and TRMP learn a halting head; EBR stops when its energy gradient is small, which does not work on Maze-Unique. CRAM's misses are budget exhaustions, never wrong answers.</Notes>
 
-## [demo zoom=1.2] You Can Read the Rules From the Weights
+## [demo zoom=1.2] Weights Learn Rules of Puzzle
 
 <div class="wrap cram-slide"><figure class="cram-fig paper-fig"><img src={sudokuCouplings.src} width={sudokuCouplings.width} height={sudokuCouplings.height} alt="Left: the learned Sudoku costs between one cell and every other cell, nonzero only between equal digits in the same row, column or box. Right: the 3 by 3 window of Maze-Unique weights." /></figure></div>
 
@@ -265,21 +287,36 @@ Cells with **high local energy** change first
 
 ## [demo zoom=1.2] Local Training Is Fastest
 
-<div class="wrap cram-slide"><figure class="cram-fig"><LinePanels client:load data={trainingMethods} label="Sudoku-Extreme development accuracy against training time for five training methods" /></figure></div>
+<div class="wrap cram-slide"><figure class="cram-fig"><LinePanels client:load data={trainingMethods} label="Sudoku-Extreme development accuracy against training time for five training methods" ylabel="Dev Puzzles Solved (%)" xlabel="Training Time on One H200" note="512 Sudoku-Extreme dev puzzles. Line: mean of 20 runs. Shading: 25th–75th percentile (thin where runs agree). Dot: mean first reaches 99%." /></figure></div>
 
 <Notes>The same energy, five training methods, 20 runs each. Time to 99% of development puzzles: pseudolikelihood 48 ms, minimum probability flow 0.21 s, one-step BPTT 4.4 s, contrastive divergence 33 s. Full BPTT through all 10 descent steps, the way looped models train, reaches only 27% after 245 s.</Notes>
 
-## [demo zoom=1.2] CRAM Learns From Few Puzzles
+## [demo zoom=1.2] CRAM has Data Efficient Training
 
-<div class="wrap cram-slide"><figure class="cram-fig"><LinePanels client:load data={dataEfficiency} label="Sudoku-Extreme test accuracy against the number of unique training puzzles" /></figure></div>
+<div class="wrap cram-slide"><figure class="cram-fig"><LinePanels client:load data={dataEfficiency} label="Sudoku-Extreme test accuracy against the number of unique training puzzles" ylabel="Test Puzzles Solved (%)" xlabel="Unique Training Puzzles (+99 augmentations each)" note="10,000 Sudoku-Extreme test puzzles. Line: median of 6 training runs per method. Small dots: single runs." /></figure></div>
 
 <Notes>Each training puzzle comes with 99 symmetric variants. CRAM solves 98.9% of 10,000 test puzzles after 30 unique puzzles; EBR needs 700 to reach 98%. TRM does best below 10 puzzles but improves much more slowly.</Notes>
+
+## Hand-Set Weights Solve Every Benchmark
+
+<Box style="font-size: 48px">
+- Sudoku-Extreme: **1** weight
+- Maze-Unique: **3** weights
+- N-Queens: **2** weights
+- Graph colouring: **1** weight
+</Box>
+
+<Box style="font-size: 44px; color: var(--text-secondary)">
+A high score shows only that a model learned **a few pairwise rules**
+</Box>
+
+<Notes>The same CRAM energy, with its weights set by hand from the rules of each task instead of trained, and run with the same search. It solves every test puzzle of all four benchmarks, and on Sudoku it uses up to 19 times fewer FLOPs than the learned energy. The count is of unique nonzero weight values. So these benchmarks test whether a model can find a few pairwise rules between answer cells, which says little about whether looped reasoning scales. Harder tasks need quantities that the model must compute from the board, which the next slide shows.</Notes>
 
 ## [demo zoom=1.1] One Hidden Layer Solves Maze-Hard
 
 <SiteFigure name="maze-hard-figure" />
 
-<Notes>Press Play. Phase 1 relaxes the hidden neurons, phase 2 the visible cells.</Notes>
+<Notes>Maze-Hard (from HRM) has mazes with loops, and its answer is the shortest path. No local window of the maze shows a cell's distance to the goal, so pair costs between visible cells cannot solve it. One layer of hidden neurons can compute that distance: CRAM with a hidden layer solves 99.9% of the 1,000 test mazes with 29 parameters, against 88% to 89% for the best looped models and neural cellular automata. Learning such hidden quantities in general, without knowing the task's design, is open. Press Play. Phase 1 relaxes the hidden neurons, phase 2 the visible cells.</Notes>
 
 ## Two Takeaways
 
