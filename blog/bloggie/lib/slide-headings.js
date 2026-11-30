@@ -277,6 +277,18 @@ function unwrapBox(box, nextId) {
   return id ? [styleFor(id, rules), box] : [box]
 }
 
+// A list item that starts with math, such as an equation slide's legend line "$y$ the real solution": the rest of the
+// item goes in a <span class="sym-desc">, so that slides.css can set the symbols in one column as wide as the widest
+// symbol of the list, and the descriptions in a second column beside it.
+const isMath = (node) => node?.type === 'element' && [node.properties?.className].flat().includes('katex')
+function wrapLegendItem(li) {
+  const first = li.children.findIndex((c) => !(c.type === 'text' && !c.value.trim()))
+  if (first < 0 || !isMath(li.children[first])) return
+  const rest = li.children.slice(first + 1)
+  if (!rest.some((c) => !(c.type === 'text' && !c.value.trim()))) return
+  li.children = [...li.children.slice(0, first + 1), { type: 'element', tagName: 'span', properties: { className: ['sym-desc'] }, children: rest }]
+}
+
 export function rehypeSlideBoxes() {
   return (tree, file) => {
     const path = file.path ?? file.history?.at(-1) ?? ''
@@ -288,6 +300,7 @@ export function rehypeSlideBoxes() {
     const visit = (node) => {
       if (!node.children) return
       node.children.forEach(visit)
+      if (node.type === 'element' && node.tagName === 'li') wrapLegendItem(node)
       if (node.children.some(isBox)) node.children = node.children.flatMap((child) => (isBox(child) ? unwrapBox(child, nextId) : [child]))
     }
     visit(tree)

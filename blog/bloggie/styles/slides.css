@@ -214,20 +214,29 @@
   max-width: 1360px;
   list-style: none;
   padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  column-gap: 24px;
+  row-gap: 20px;
   font-size: 40px;
   line-height: 1.3;
   color: var(--text-secondary);
 }
 
-/* A legend item that starts with the $symbol$ it explains: that symbol takes a fixed column.
-   (Slide.astro tags the leading math `sym`; an item that starts with words is a plain line.) */
+/* A legend item that starts with the $symbol$ it explains: the symbols stand in one column, as wide as the widest of
+   the list, and the descriptions (lib/slide-headings.js wraps them in .sym-desc) in a second beside it. Slide.astro tags
+   the leading math `sym`. An item that starts with words is a plain line across both columns. */
+.slide.equation .slide-body > ul > li {
+  grid-column: 1 / -1;
+}
+
+.slide.equation .slide-body > ul > li:has(> .sym) {
+  display: grid;
+  grid-template-columns: subgrid;
+  align-items: baseline;
+}
+
 .slide.equation .slide-body > ul li > .sym {
-  display: inline-block;
-  min-width: 200px;
-  margin-right: 16px;
   color: var(--text-primary);
 }
 
