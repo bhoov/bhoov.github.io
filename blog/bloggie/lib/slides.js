@@ -39,6 +39,11 @@ export function initDeck(deck) {
       group = el.dataset.stepGroup ?? null
       add(n, { el, effect: 'step' })
     }
+    // A video with data-play-at="k" waits on its first frame (data-start) and plays at click k.
+    for (const el of slide.querySelectorAll('video[data-play-at]')) {
+      const k = Number(el.dataset.playAt)
+      if (Number.isInteger(k) && k > 0) add(k, { el, effect: 'play' })
+    }
     for (const el of slide.querySelectorAll('[data-fade-in], [data-fade-out], [data-underline]')) {
       for (const [key, effect] of ANIMATIONS) {
         const k = Number(el.dataset[key])
@@ -49,7 +54,19 @@ export function initDeck(deck) {
   }
   // Show a slide as it is after `step` clicks: a step element is shown once its click has passed, a fade-in hidden
   // until its click, a fade-out hidden from its click on, and an underline drawn from its click on.
-  const applySteps = (slide, steps, step) => {
+  // A video that plays on a click: before its click it waits on its first frame; at its click it plays once, from the
+  // start; shown at once after its click (arriving from a later slide), it holds its last frame.
+  const startOf = (v) => Number(v.dataset.start ?? 0)
+  const seek = (v, t) => (v.readyState ? (v.currentTime = t) : v.addEventListener('loadedmetadata', () => { v.currentTime = t }, { once: true }))
+  const playVideo = (v, done, instant) => {
+    if (!done) { v.pause(); delete v.dataset.played; seek(v, startOf(v)); return }
+    if ('played' in v.dataset) return
+    v.dataset.played = ''
+    if (instant) { v.pause(); seek(v, Math.max(startOf(v), (v.duration || 1e9) - 0.05)); return }
+    seek(v, startOf(v))
+    v.play().catch(() => { v.muted = true; v.play().catch(() => {}) })
+  }
+  const applySteps = (slide, steps, step, instant = false) => {
     slide.querySelectorAll('.step-hidden, .step-marked').forEach((el) => el.classList.remove('step-hidden', 'step-marked'))
     const state = new Map()
     steps.forEach((entries, k) => entries.forEach(({ el, effect }) => {
@@ -58,11 +75,13 @@ export function initDeck(deck) {
       if (effect === 'step') { s.step = true; s.shown ||= done }
       if ((effect === 'in' && !done) || (effect === 'out' && done)) s.hidden = true
       if (effect === 'underline') { s.underline = true; s.marked ||= done }
+      if (effect === 'play') { s.play = true; s.playing ||= done }
       state.set(el, s)
     }))
     for (const [el, s] of state) {
       if (s.step) el.classList.toggle('shown', s.shown)
       el.classList.toggle('step-hidden', s.hidden)
+      if (s.play) playVideo(el, s.playing, instant)
       if (s.underline) {
         const parts = el.querySelectorAll('.underline-part')
         ;(parts.length ? [...parts] : [el]).forEach((part) => part.classList.toggle('step-marked', s.marked))
@@ -112,11 +131,22 @@ export function initDeck(deck) {
   // block that fades in later is not seen at full strength for a moment (slides.css .steps-instant).
   const applyInstantly = (slide, steps, step) => {
     slide.classList.add('steps-instant')
-    applySteps(slide, steps, step)
+    applySteps(slide, steps, step, true)
     void slide.offsetWidth
     slide.classList.remove('steps-instant')
   }
   slides.forEach((slide) => applyInstantly(slide, stepsOf(slide), 0))
+
+  // A click on a video that plays on a click (outside the slide editor) plays it, from the start once it has ended, or
+  // pauses it.
+  deck.addEventListener('click', (event) => {
+    const v = event.target instanceof Element && event.target.closest('video[data-play-at]')
+    if (!v || document.body.classList.contains('se-on')) return
+    if (!v.paused) return v.pause()
+    if (v.ended) v.currentTime = startOf(v)
+    v.dataset.played = ''
+    v.play().catch(() => { v.muted = true; v.play().catch(() => {}) })
+  })
 
   let animated = false // the first show, at load, has no animation
   function show(i, s, { broadcast = true, still = false } = {}) {

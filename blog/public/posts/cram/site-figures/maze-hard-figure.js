@@ -205,6 +205,28 @@ async function init(root) {
     enhance()
     setState('ready')
     redraw()
+    syncSlide() // bhoov.com/blog change: the slide may have been shown, and clicked, before the data came
+  }
+
+  // bhoov.com/blog change: on a slide of the deck, a click of the deck plays the search (SiteFigure.astro steps={1} puts
+  // a hidden .cram-step beside the figure, which bloggie/lib/slides.js marks .shown): the slide comes with the maze
+  // unsolved, its click plays it, and going back a click or leaving the slide stops it. Play and a click on the maze
+  // still work as on the post.
+  const deckSlide = root.closest('.slide')
+  const marks = deckSlide ? [...root.parentElement.querySelectorAll(':scope > .cram-step')] : []
+  let stage = null
+  function syncSlide() {
+    if (!marks.length || !data) return
+    const now = deckSlide.classList.contains('active') ? marks.filter((m) => m.classList.contains('shown')).length : -1
+    if (now === stage) return
+    stage = now
+    stop('reset')
+    redraw()
+    if (now >= 1) start()
+  }
+  if (marks.length) {
+    const watch = new MutationObserver(syncSlide)
+    for (const el of [deckSlide, ...marks]) watch.observe(el, { attributes: true, attributeFilter: ['class'] })
   }
   let started = false
   new IntersectionObserver((es) => {

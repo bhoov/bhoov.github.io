@@ -5,8 +5,9 @@
 // and place. When the slide is shown, that frame shrinks to the left and turns gray, and the energy landscape of
 // SiteFigure name="ebm-explainer" part={2} comes in on the right and plays its descent once, ending on its last frame.
 // Each panel has its update equation under it, given as the slots "loop" and "descent", so that the math stays in
-// slides.mdx with the deck's other math (KaTeX, role macros). There is no click: it all plays each time the slide is
-// shown, from the start.
+// slides.mdx with the deck's other math (KaTeX, role macros). It waits for the deck's click: a hidden .step element in
+// the figure gives the slide one click (bloggie/lib/slides.js marks it .shown), the slide comes with the BPTT frame in
+// place, its click plays the change, and arriving after the click (from a later slide) shows the end at once.
 //
 //   <LoopToDescent>
 //   <span slot="loop">$...$</span>
@@ -84,7 +85,8 @@ const slide = root.closest('.slide')
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
 still.draw(still.still)
 well.draw(STATIC ? well.still : 0)
-let frame = 0, timer = 0, active = false
+let frame = 0, timer = 0, active = false, last = ''
+const mark = root.querySelector('.ltd-step')
 const play = (start) => {
   const tick = (now) => {
     const time = Math.max(0, now - start)
@@ -94,19 +96,27 @@ const play = (start) => {
   }
   frame = requestAnimationFrame(tick)
 }
-// Each time the slide is shown, put everything back without transitions, then play
+// Before its click, everything is put back without transitions; the click plays the change; arriving after the click
+// shows the end, without transitions
 const sync = () => {
   const now = slide ? slide.classList.contains('active') : true
-  if (now === active) return
+  const clicked = !mark || mark.classList.contains('shown')
+  const state = now + ':' + clicked
+  if (state === last) return
+  last = state
+  const arrived = now && !active
   active = now
   cancelAnimationFrame(frame); clearTimeout(timer)
   if (!active) return
-  root.classList.add('ltd-reset'); root.classList.remove('moved')
-  well.draw(0)
-  void root.offsetWidth
-  root.classList.remove('ltd-reset')
-  if (reduced) { root.classList.add('moved'); well.draw(well.still); return }
-  timer = setTimeout(() => { root.classList.add('moved'); play(performance.now() + ENTER) }, HOLD)
+  const instantly = (moved, t) => {
+    root.classList.add('ltd-reset'); root.classList.toggle('moved', moved)
+    well.draw(t)
+    void root.offsetWidth
+    root.classList.remove('ltd-reset')
+  }
+  if (!clicked) return instantly(false, 0)
+  if (arrived || reduced) return instantly(true, well.still)
+  root.classList.add('moved'); play(performance.now() + ENTER)
 }
 // Print and PDF show no slide as active (bloggie's slides.css): the CSS shows the end state, and this draws the descent's end
 addEventListener('beforeprint', () => well.draw(well.still))
@@ -130,12 +140,13 @@ if (leads.length) {
   }
   probe.remove()
 }
-if (slide && !STATIC) new MutationObserver(sync).observe(slide, { attributes: true, attributeFilter: ['class'] })
+if (slide && !STATIC) { const watch = new MutationObserver(sync); watch.observe(slide, { attributes: true, attributeFilter: ['class'] }); if (mark) watch.observe(mark, { attributes: true, attributeFilter: ['class'] }) }
 if (!STATIC) sync()
 }`
 const stages = ['Roll out', 'Compare', 'Backpropagate', 'Update']
 ---
 <div class:list={['ltd', { moved: isStill, 'ltd-static': isStill }]} data-ltd={key}>
+  {!isStill && <span class="step ltd-step" hidden />}
   <div class="ltd-left">
     <div class="ex-visual ltd-still"><svg class="ex-loop" data-mode="bptt" viewBox="0 0 244 150" role="img" aria-label="The last frame of backpropagation through time: a looped model's steps, updated so that they end closer to the answer, with the steps before the update dashed."></svg><ol class="ex-stages" aria-hidden="true">{stages.map((s) => <li>{s}</li>)}</ol></div>
   </div>
