@@ -7,7 +7,9 @@
   proportion to the probability the model gives it (gray arrows, up, opacity sqrt(p), at least 0.35 so the light gray shows), so the model's favorite fakes
   are pushed hardest. The energy axis is fixed over the whole run, so the well at the real solution is seen to deepen.
   Starts only when the reader presses play, and loops after STEPS steps. On a slide (medium="slide") it goes back to the
-  first step, paused, each time its slide is shown.
+  first step, paused, each time its slide is shown. With `clicks` on a slide, the deck's next click plays it: a hidden .step
+  span in the figure counts as one click of its slide (bloggie/lib/slides.js marks it .shown), and going back a click
+  stops it at the first step again.
   The end-to-end check can read data-step, data-loss and data-argmin (the board with the lowest energy).
 
   <EnergySlice client:visible />
@@ -18,7 +20,7 @@
   import { ink } from '../../../bloggie/lib/colors.js'
   import { V, REAL, STEPS, newSlice, energies, probs, loss, trainStep, range } from './slice.js'
 
-  let { medium = 'blog' } = $props() // medium: 'slide' in a deck (bloggie/lib/slide-headings.js)
+  let { medium = 'blog', clicks = false } = $props() // medium: 'slide' in a deck (bloggie/lib/slide-headings.js); clicks: the deck's next click plays it
 
   const PER_FRAME = 0.25 // training steps per animation frame (about 15 per second)
   const [LO, HI] = range()
@@ -54,12 +56,22 @@
   }
 
   let root
+  let stepMark
   onMount(() => {
+    // The deck's click (clicks): play from the first step when the hidden step is shown, stop at the first step when it is not.
+    const isShown = () => !!stepMark?.classList.contains('shown')
+    const marked = new MutationObserver(() => {
+      const shown = isShown()
+      if (shown === playing) return
+      reset()
+      playing = shown
+    })
+    if (stepMark) marked.observe(stepMark, { attributes: true, attributeFilter: ['class'] })
     let visible = false
     const unwatch = watchVisible(root, (v) => {
       const arrived = v && !visible
       visible = v
-      if (medium === 'slide' && arrived) { playing = false; reset() }
+      if (medium === 'slide' && arrived) { reset(); playing = isShown() }
     })
     let raf = 0
     let owed = 0
@@ -82,7 +94,7 @@
     }
     raf = requestAnimationFrame(tick)
     mounted = true
-    return () => { cancelAnimationFrame(raf); unwatch() }
+    return () => { cancelAnimationFrame(raf); unwatch(); marked.disconnect() }
   })
 </script>
 
@@ -94,6 +106,7 @@
     <button class="fig-icon" disabled={!mounted} onclick={() => { playing = false; reset() }} aria-label="reset" title="Reset">↺</button>
     <span class="es-read">training step <b>{view.step}</b></span>
   </div>
+  {#if clicks && medium === 'slide'}<span class="step es-step" hidden bind:this={stepMark}></span>{/if}
   <svg viewBox="0 0 {W} {H}" role="img" aria-label="The energy of every possible board, with the real solution pulled down and the fake solutions pushed up">
     <defs>
       <marker id="es-head-green" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0,0L6,3L0,6z" style:fill="var(--role-truth)" /></marker>

@@ -75,15 +75,15 @@ Culprit: **BackProp Through Time** (BPTT)
 
 ## [text pinned=true titleStyle="font-size: 78px; translate: 0px 189px; color: var(--text-primary)"] Explicit energy enables <span style="color: var(--text-primary)">rapid training</span> and efficient reasoning.
 
-<Box style="font-size: 38px; color: var(--series-2); translate: 88px 196px">
+<Box style="font-size: 38px; color: var(--series-1); translate: 88px 196px">
 **HYPOTHESIS**
 </Box>
 
-<Box style="font-size: 120px; color: var(--series-2); translate: 93px 623px; font-weight: 700; text-align: center; width: 1415px; max-width: none" fadeIn="1">
+<Box style="font-size: 158px; color: var(--series-1); translate: 93px 473px; font-weight: 700; text-align: center; width: 1415px; max-width: none" fadeIn="1">
 CRAM
 </Box>
 
-<Box style="font-size: 74px; color: var(--series-2); translate: 88px 504px; font-weight: 700; text-align: left; width: 1415px; max-width: none" fadeIn="1">
+<Box style="font-size: 74px; color: var(--series-1); translate: 88px 674px; font-weight: 700; text-align: left; width: 1415px; max-width: none" fadeIn="1">
 **Compact Reasoning Associative Memory**
 </Box>
 
@@ -114,7 +114,7 @@ $$
 </Box>
 
 <Box style="translate: 61px 753px; width: 1479px; font-size: 62px; text-align: center" fadeIn="1">
-Weights **memorize associations** between valid cells
+<span style="color: var(--series-2)">Weights</span> **memorize associations** between valid cells
 </Box>
 
 <Notes>This energy is close to one that we know already solves Sudoku: the energy of Hopfield and Tank (1985), which Hopfield set by hand for Sudoku in 2008. It has three terms. The negative entropy, with inverse temperature beta, penalizes a belief that is more confident than the costs justify; it is zero when every belief is one-hot. The pair costs are the important term: they learn how the value of each cell should relate to the value of every other cell. The input costs learn the cost of holding each value at each cell. The colors show what is learned: the parameters are orange, and the state of the puzzle, which changes during reasoning, is blue. The negative entropy makes this a mean-field free energy, the form of energy in HAMUX and the Energy Transformer. As in a Hopfield network, descent completes a partial pattern: the clues of a new puzzle.</Notes>
@@ -156,7 +156,7 @@ But sampling is **expensive**
 ## [demo zoom=1.3 svgMax=640px pinned=true] Train Low Energy at Correct Solutions
 
 <Box style="scale: 0.891; translate: 43px 206px; width: 1145px">
-<EnergySlice client:visible />
+<EnergySlice client:visible clicks />
 </Box>
 
 <Box style="translate: 510px 142px; width: 211px; scale: 3.046">
@@ -165,7 +165,7 @@ $$
 $$
 </Box>
 
-<Notes>The same objective, minus the log-probability of the real solution, in one dimension, with the model's expectation computed exactly over all 41 boards. Each dot along the bottom is one possible Sudoku board: one real solution y, and every other board a fake solution. The black curve is the energy of each board. Press Play. The green arrow lowers the energy of the real solution. The gray arrows are the second term: they raise the energy of each board in proportion to the probability that the model gives it, so the model's favorite boards are pushed up hardest (the real board is pushed up too, by its own probability, so its net pull is down). Within about 20 steps the real solution becomes the lowest board, and its well keeps deepening.</Notes>
+<Notes>The same objective, minus the log-probability of the real solution, in one dimension, with the model's expectation computed exactly over all 41 boards. Each dot along the bottom is one possible Sudoku board: one real solution y, and every other board a fake solution. The black curve is the energy of each board. Click to play it. The green arrow lowers the energy of the real solution. The gray arrows are the second term: they raise the energy of each board in proportion to the probability that the model gives it, so the model's favorite boards are pushed up hardest (the real board is pushed up too, by its own probability, so its net pull is down). Within about 20 steps the real solution becomes the lowest board, and its well keeps deepening.</Notes>
 
 ## [equation eqSize=52 pinned=true titleStyle="font-size: 70px"] Fast Contrastive Training: Pseudolikelihood
 
@@ -190,7 +190,7 @@ $$
 
 <Notes>Pseudolikelihood on a real Sudoku-Extreme solution. The green arrow pulls the solution's energy down; each orange board is the solution with one cell changed, and its energy is pushed up. The well around the solution deepens as training runs. The training half of the post's first figure (the 24.8 s social video, submissions/init-social/00_fig1.mp4), 11 s, looping.</Notes>
 
-## [equation eqSize=60 pinned=true titleStyle="font-size: 78px; translate: 0px -20px"] Reasoning Minimizes This Energy
+## [equation eqSize=60 pinned=true titleStyle="font-size: 74px; translate: 0px -20px"] Reasoning Minimizes This Energy
 
 <Box style="translate: 88px 178px; width: 1424px; scale: 0.982">
 $$
@@ -203,11 +203,11 @@ $$
 - $T$ temperature, $\eta$ step size
 </Box>
 
-<Box style="translate: 88px 504px; width: 1424px; font-size: 68px" fadeIn="1">
+<Box style="translate: 88px 504px; width: 1424px; font-size: 60px" fadeIn="1">
 Noisily sampled with **Focused Gibbs**
 </Box>
 
-<Box style="translate: 88px 690px; width: 1424px; --eq-size: 54px" fadeIn="1">
+<Box style="translate: 88px 680px; width: 1424px; --eq-size: 54px" fadeIn="1">
 $$
 \state{\boldsymbol{x}_i} \leftarrow -\sum\nolimits_{j} \coupling{\bar{\boldsymbol{K}}_{ij}}\,\state{\boldsymbol{p}_j} - \coupling{\boldsymbol{b}_i}
 $$
@@ -217,11 +217,11 @@ $$
 Step size $\eta = 1$, **one cell at a time**
 </Box>
 
-<Box style="translate: 1237px 723px; font-size: 30px; color: var(--text-muted)" fadeIn="1">
+<Box style="translate: 1237px 713px; font-size: 30px; color: var(--text-muted)" fadeIn="1">
 $\coupling{\bar{\boldsymbol{K}}_{ij}} = \tfrac{1}{2}\big(\coupling{\boldsymbol{K}_{ij}} + \coupling{\boldsymbol{K}_{ji}}^{\top}\big)$
 </Box>
 
-<Box style="translate: 88px 595px; width: 1424px; color: var(--text-secondary); font-size: 46px" fadeIn="1">
+<Box style="translate: 88px 585px; width: 1424px; color: var(--text-secondary); font-size: 46px" fadeIn="1">
 Cells with **high local energy** change first
 </Box>
 
