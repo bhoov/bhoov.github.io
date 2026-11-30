@@ -281,6 +281,9 @@ for (const details of document.querySelectorAll('details.cram-explainer')) {
   // bhoov.com/blog change: on a slide (a SiteFigure in the deck), each drawing plays once from the start each time its
   // slide is shown (SiteFigure sends toggle then), and holds the last frame before its fade; a click on it plays it again.
   const onSlide = !!details.closest('.slide')
+  // With SiteFigure steps={1} (a hidden .cram-step beside the figure), the deck's click plays the drawing: the slide comes
+  // with it on its first frame, its click plays it once, and arriving after the click (from a later slide) shows its end.
+  const marks = onSlide ? [...(details.closest('.cram-slide')?.querySelectorAll(':scope > .cram-step') ?? [])] : []
   const els = [...details.querySelectorAll('.ex-loop, .ex-well, .ex-shape')]
   const panels = els.map((el) => (el.matches('.ex-loop') ? loopPanel : el.matches('.ex-well') ? wellPanel : shapePanel)(el))
   const seen = new Set()
@@ -298,9 +301,29 @@ for (const details of document.querySelectorAll('details.cram-explainer')) {
     if (seen.size) frame = requestAnimationFrame(tick)
   }
   els.forEach((el) => new IntersectionObserver(([e]) => { e.isIntersecting ? seen.add(el) : seen.delete(el); sync() }).observe(el))
-  details.addEventListener('toggle', () => { began = performance.now(); sync() })
+  details.addEventListener('toggle', () => { if (marks.length) return; began = performance.now(); sync() })
   // On a slide, faint Play and Reset buttons stand beside each drawing (styled in cram-site.css): Play plays it once
   // from the start, Reset stops it on its first frame. A click on the drawing itself also plays it.
+  if (marks.length) {
+    const slide = details.closest('.slide')
+    let last = '', wasActive = false
+    const syncClick = () => {
+      const active = slide.classList.contains('active'), clicked = marks.every((m) => m.classList.contains('shown'))
+      const state = active + ':' + clicked
+      if (state === last) return
+      last = state
+      const arrived = active && !wasActive
+      wasActive = active
+      cancelAnimationFrame(frame)
+      if (!active) return
+      if (!clicked) { panels.forEach((panel) => { panel.draw(0) }); return }
+      if (arrived || reduced) { panels.forEach((panel) => { panel.draw(panel.still) }); return }
+      began = performance.now(); sync()
+    }
+    const watch = new MutationObserver(syncClick)
+    for (const el of [slide, ...marks]) watch.observe(el, { attributes: true, attributeFilter: ['class'] })
+    syncClick()
+  }
   if (onSlide) {
     const play = () => { began = performance.now(); sync() }
     const reset = () => { cancelAnimationFrame(frame); panels.forEach((panel) => panel.draw(0)) }
