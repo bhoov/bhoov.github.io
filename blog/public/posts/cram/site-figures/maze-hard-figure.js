@@ -221,5 +221,13 @@ async function init(root) {
   new ResizeObserver(() => { if (!data) return; cancelAnimationFrame(resized); resized = requestAnimationFrame(() => { C = D.readColours(fig); redraw() }) }).observe(fig)
 }
 
-const root = document.getElementById('fig-maze-hard')
-if (root) Promise.resolve(document.fonts?.ready).then(() => init(root)).catch((e) => console.error('maze-hard figure:', e))
+// bhoov.com/blog change: the slide editor (npm run dev) redraws a changed slide from the server's render, which brings
+// a new copy of this figure that no script has started, and it would show its still: start each new copy too.
+const started = new WeakSet()
+const start = (root) => {
+  if (!root || started.has(root)) return
+  started.add(root)
+  Promise.resolve(document.fonts?.ready).then(() => init(root)).catch((e) => console.error('maze-hard figure:', e))
+}
+start(document.getElementById('fig-maze-hard'))
+new MutationObserver(() => start(document.getElementById('fig-maze-hard'))).observe(document.body, { childList: true, subtree: true })

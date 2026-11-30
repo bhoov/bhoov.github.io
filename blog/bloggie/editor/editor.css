@@ -620,10 +620,6 @@ body.se-scaling .deck { cursor: nwse-resize; }
   cursor: grabbing;
 }
 
-.se-panel.se-dragging .se-slide .se-slide-tools {
-  display: none;
-}
-
 /* A dragged thumbnail: its place in the list is dimmed, a copy follows the pointer, and a line
    shows where the slide goes, above the copy; the list's head stays above both. */
 .se-slide.se-dragged {
@@ -715,38 +711,14 @@ body.se-scaling .deck { cursor: nwse-resize; }
   box-shadow: 0 0 0 2px var(--series-1), 0 0 0 4px color-mix(in srgb, var(--series-1) 30%, transparent);
 }
 
-.se-slide-tools {
-  position: absolute;
-  right: 8px;
-  top: 9px;
-  display: none;
-  gap: 3px;
-}
-
-.se-slide:hover .se-slide-tools,
-.se-slide:focus .se-slide-tools {
-  display: flex;
-}
-
-.se-slide-tools button {
-  width: 22px;
-  height: 22px;
-  padding: 0;
-  font: 13px/1 var(--sans);
-  color: var(--text-primary);
-  background: var(--surface-1);
-  border: 1px solid var(--axis);
-  border-radius: 4px;
-  cursor: pointer;
-}
-
+/* The list's head: the two transition menus, one line each, in small text. */
 .se-panel-head {
   position: sticky;
   top: 0;
   z-index: 4;
   display: flex;
-  align-items: center;
-  gap: 4px;
+  flex-direction: column;
+  gap: 5px;
   padding: 8px 2px 8px 8px;
   margin-bottom: 2px;
   background: var(--page);
@@ -754,43 +726,25 @@ body.se-scaling .deck { cursor: nwse-resize; }
   color: var(--text-secondary);
 }
 
-.se-panel-head span {
-  flex: 1;
-}
-
-.se-panel-head {
-  flex-wrap: wrap;
-}
-
 .se-transition {
   display: flex;
-  flex-basis: 100%;
   align-items: center;
   justify-content: space-between;
   gap: 6px;
-  font-weight: 400;
+  font: 400 11px/1 var(--sans);
+  white-space: nowrap;
   color: var(--text-muted);
 }
 
 .se-transition select {
-  width: 108px;
-  height: 24px;
-  font: 12px var(--sans);
+  width: 104px;
+  height: 22px;
+  padding: 0 2px;
+  font: 11px var(--sans);
   color: var(--text-primary);
   background: var(--surface-1);
   border: 1px solid var(--axis);
   border-radius: 5px;
-}
-
-.se-panel-head button {
-  height: 24px;
-  padding: 0 7px;
-  font: 12px var(--sans);
-  color: var(--text-primary);
-  background: var(--surface-1);
-  border: 1px solid var(--axis);
-  border-radius: 5px;
-  cursor: pointer;
 }
 
 .se-toolbar button svg .se-paper {

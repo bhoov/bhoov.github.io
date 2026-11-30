@@ -51,8 +51,8 @@
 // Present (full screen) turns editing off; leaving full screen turns it on again.
 //
 // The column on the left shows every slide (panel.js): click one to show it, drag one to move its
-// slide. There ⌘↑ ⌘↓ move the slide, and ⌘D duplicates it and Delete deletes it, as do the buttons
-// at the column's top for the slide on the stage. A deleted slide goes from the stage and the list at once, and the
+// slide. There ⌘↑ ⌘↓ move the slide, and ⌘D duplicates it and Delete deletes it, as does the menu of a right-click
+// on a thumbnail. A deleted slide goes from the stage and the list at once, and the
 // next slide (the one before, for the last) is shown and selected in its place; a moved slide is shown and selected.
 // After either, the list keeps its scroll position and its thumbnails. Right-click a thumbnail to skip its slide when
 // presenting (skip=true in its tag), or to show it again.

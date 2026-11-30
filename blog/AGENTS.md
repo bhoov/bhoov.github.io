@@ -33,7 +33,7 @@ node_modules/bloggie/          the engine, Bloggie, an npm package (in a blog ma
 
 - A post's slug is stable and has no date; the date is front matter. The home page lists posts newest first.
   Front matter `tags: [wip]` marks a draft and `tags: [archived]` hides a post; add a tag only when the author asks.
-  Set `edited:` to the day you change a post's text, results or figures.
+  Do not set `edited:`: the author does not show a last-updated date. The date is the day of the latest revision.
 - Bloggie's CSS (`node_modules/bloggie/styles/site.css`: color tokens, the figure kit `.viz`, `.controls`, `.readout`)
   gives every page its base look. This blog's own styles go in `src/styles/site.css`, which loads after it and wins.
   A figure's own CSS stays in its `.svelte` file.

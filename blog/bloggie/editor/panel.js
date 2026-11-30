@@ -2,9 +2,8 @@
 // left, as in a slide editor. Click one to show it. Drag one to move its slide: a line shows where it
 // goes, the list scrolls when the pointer is near its top or bottom, and Esc cancels. With a
 // thumbnail focused, ↑ ↓ move between slides, ⌘↑ ⌘↓ move the slide up or down, ⌘⇧↑ ⌘⇧↓ to the
-// start or the end, ⌘D duplicates the slide and Delete deletes it; each thumbnail also has buttons
-// for the last two. Under the head, two menus set the transition: the one into the slide on the stage
-// (its own, or the deck's), and the deck's. Right-click a thumbnail for a menu: Skip slide (the deck passes over it
+// start or the end, ⌘D duplicates the slide and Delete deletes it. The list's head holds two menus, one line each, that
+// set the transition: the one into the slide on the stage (its own, or the deck's), and the deck's. Right-click a thumbnail for a menu: Skip slide (the deck passes over it
 // when presenting; skip=true in its tag) or Show slide, Duplicate and Delete. A skipped slide's thumbnail is dimmed and
 // marked "Skipped".
 //
@@ -66,11 +65,10 @@ export function createPanel({ deck, slides, onPick, onDuplicate, onDelete, onMov
   const panel = document.createElement('aside')
   panel.className = 'se-panel'
   panel.setAttribute('aria-label', 'Slides')
-  // The slide on the stage: duplicate it, delete it.
+  // The transitions: into the slide on the stage, and the deck's.
   const head = document.createElement('div')
   head.className = 'se-panel-head'
-  head.innerHTML = `<span>Slides</span><button type="button" data-act="duplicate" title="Duplicate the slide on the stage (⌘D in this list)">Duplicate</button><button type="button" data-act="delete" title="Delete the slide on the stage (Delete in this list)">Delete</button>
-    <label class="se-transition" title="The animation that brings the slide on the stage in; going back plays it in reverse. Saved as transition=… in the slide's [kind …] tag">Transition in<select data-set="slide"><option value=""></option>${Object.entries(TRANSITION_NAMES).map(([v, n]) => `<option value="${v}">${n}</option>`).join('')}</select></label>
+  head.innerHTML = `<label class="se-transition" title="The animation that brings the slide on the stage in; going back plays it in reverse. Saved as transition=… in the slide's [kind …] tag">Transition in<select data-set="slide"><option value=""></option>${Object.entries(TRANSITION_NAMES).map(([v, n]) => `<option value="${v}">${n}</option>`).join('')}</select></label>
     <label class="se-transition" title="The animation between every two slides that have none of their own. Saved as transition: in the front matter">Deck default<select data-set="deck">${Object.entries(TRANSITION_NAMES).map(([v, n]) => `<option value="${v}">${n}</option>`).join('')}</select></label>`
   const slideMenu = head.querySelector('select[data-set="slide"]')
   const deckMenu = head.querySelector('select[data-set="deck"]')
@@ -78,16 +76,11 @@ export function createPanel({ deck, slides, onPick, onDuplicate, onDelete, onMov
   const showTransition = () => {
     const deckValue = deck.dataset.transition || 'none'
     deckMenu.value = deckValue
-    slideMenu.options[0].textContent = `Deck's (${TRANSITION_NAMES[deckValue] ?? deckValue})`
+    slideMenu.options[0].textContent = `Deck (${TRANSITION_NAMES[deckValue] ?? deckValue})`
     slideMenu.value = slides[shown()]?.dataset.transition ?? ''
   }
   slideMenu.addEventListener('change', () => onTransition(shown(), slideMenu.value))
   deckMenu.addEventListener('change', () => onDeckTransition(deckMenu.value))
-  head.addEventListener('click', (event) => {
-    const act = event.target.closest('button[data-act]')?.dataset.act
-    if (act === 'duplicate') onDuplicate(shown())
-    if (act === 'delete') onDelete(shown())
-  })
   panel.append(head)
   const scale = THUMB_WIDTH / STAGE_WIDTH
   const items = slides.map((slide, i) => {
@@ -96,9 +89,7 @@ export function createPanel({ deck, slides, onPick, onDuplicate, onDelete, onMov
     item.tabIndex = -1
     item.dataset.index = i
     item.innerHTML = `<span class="se-slide-n">${i + 1}</span>
-      <div class="se-slide-frame" style="width: ${THUMB_WIDTH}px; height: ${THUMB_WIDTH * (9 / 16)}px"><div class="se-slide-stage" style="transform: scale(${scale})"></div></div>
-      <span class="se-slide-tools"><button type="button" data-act="duplicate" title="Duplicate this slide (⌘D)">⧉</button><button type="button" data-act="delete" title="Delete this slide (Delete)">✕</button></span>
-      <span class="se-slide-skip" title="Skipped when presenting; right-click to show it">Skipped</span>`
+      <div class="se-slide-frame" style="width: ${THUMB_WIDTH}px; height: ${THUMB_WIDTH * (9 / 16)}px"><div class="se-slide-stage" style="transform: scale(${scale})"></div></div>      <span class="se-slide-skip" title="Skipped when presenting; right-click to show it">Skipped</span>`
     panel.append(item)
     return item
   })
@@ -261,9 +252,6 @@ export function createPanel({ deck, slides, onPick, onDuplicate, onDelete, onMov
     const item = event.target.closest('.se-slide')
     if (!item || dropped) return
     const i = Number(item.dataset.index)
-    const act = event.target.closest('button[data-act]')?.dataset.act
-    if (act === 'duplicate') return onDuplicate(i)
-    if (act === 'delete') return onDelete(i)
     item.focus()
     onPick(i)
   })

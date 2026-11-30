@@ -134,7 +134,12 @@ export function initDeck(deck) {
       slide.inert = k !== index
       // A video keeps playing only on its own slide; one marked autoplay starts from its beginning each time its slide comes.
       if (k !== index) slide.querySelectorAll('video').forEach((v) => v.pause())
-      if (k === index && k !== was) slide.querySelectorAll('video[autoplay]').forEach((v) => { v.currentTime = 0; v.play().catch(() => {}) })
+      // data-start (seconds) skips a lead-in, such as a still title frame; a video with sound that the browser will not
+      // start before the page has been clicked starts muted instead.
+      if (k === index && k !== was) slide.querySelectorAll('video[autoplay]').forEach((v) => {
+        v.currentTime = Number(v.dataset.start ?? 0)
+        v.play().catch(() => { v.muted = true; v.play().catch(() => {}) })
+      })
       if (k !== index) slide.querySelectorAll('iframe.youtube').forEach((f) => f.contentWindow?.postMessage(YOUTUBE_PAUSE, '*'))
       // An embedded page (components/Embed.astro) loads one slide early, so it is ready when its slide comes.
       if (k === index || k === index + 1) slide.querySelectorAll('iframe.embed[data-src]').forEach((f) => { f.src = f.dataset.src; f.removeAttribute('data-src') })
