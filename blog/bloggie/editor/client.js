@@ -636,6 +636,7 @@ export function initEditor(deck) {
     <span class="se-group">
       <button type="button" data-act="text" class="se-needs-block" title="Edit the Markdown (Enter, or double-click the block)">Edit text</button>
       <button type="button" data-act="add" title="Add a paragraph after the selected block, or at the end of the slide">+ Text</button>
+      <button type="button" data-act="add-line" title="Add a line, such as an underline: drag it, size it with a side handle, set its weight with the text size">+ Line</button>
       <button type="button" data-act="scale-mode" title="Scale mode (K): a drag scales the selection from its center">Scale</button>
       <button type="button" data-act="pin" aria-pressed="false" title="Pinned: each block of the slide stays where it is when another changes. The editor pins a slide when it first changes the size of a block, or adds or removes one. Press to pin the slide, or to unpin it: it lays out its blocks again, and their places and widths go">Pin</button>
       <button type="button" data-act="reset" class="se-needs-block" title="Remove the position, scale, size, font, color and layer changes (on a pinned slide, the block keeps its place and width)">Reset</button>
@@ -731,6 +732,7 @@ export function initEditor(deck) {
     if (name === 'UL' || name === 'OL') return 'List'
     if (name === 'P') return 'Paragraph'
     if (name === 'PRE') return 'Code'
+    if (name === 'HR') return 'Line'
     if (name === 'BLOCKQUOTE') return 'Quote'
     if (el.matches('.katex-display, [id^="eq-"]')) return 'Equation'
     if (name === 'ASTRO-ISLAND' || name === 'FIGURE' || el.localName === 'svg' || el.matches('.slide-box')) return 'Figure'
@@ -796,6 +798,7 @@ export function initEditor(deck) {
     if (act === 'eyedrop') return eyedrop()
     if (act === 'undo' || act === 'redo') return undo(act)
     if (act === 'add') return addText()
+    if (act === 'add-line') return addLine()
     if (act === 'scale-mode') return setScaleMode()
     if (act === 'pin') return togglePin()
     if (!targets().length) return
@@ -1574,6 +1577,20 @@ export function initEditor(deck) {
     }
     const { edit: pinned, undo } = afterPin(slide, { type: 'insert', after, text: 'New text', set })
     structural(pinned, (data) => openEditor(byId(data.id)), undo)
+  }
+
+  // A line (<hr class="line" />, slides.css) after the selected block, or at the end of the slide. It stands out of the
+  // flow, so it does not pin the slide: it starts under the selected block, or in the middle of the slide.
+  function addLine() {
+    const slide = activeSlide()
+    const blocks = blocksOf(slide).filter((b) => !isTitle(b))
+    const after = primary()?.dataset.edit ?? blocks.at(-1)?.dataset.edit ?? `${activeIndex()}/t`
+    const s = slide.getBoundingClientRect()
+    const unit = stageScale()
+    const ref = primary() && slide.contains(primary()) ? rectOf(primary()) : null
+    const x = ref ? (ref.left - s.left) / unit : 600
+    const y = ref ? (ref.bottom - s.top) / unit + 8 : 450
+    structural({ type: 'insert', after, text: '<hr class="line" />', set: { translate: `${round(x)}px ${round(y)}px`, width: `${round(ref ? ref.width / unit : 400)}px` } }, (data) => select([byId(data.id)].filter(Boolean)))
   }
 
   // Later blocks first, so that each edit's ids still hold when it runs.

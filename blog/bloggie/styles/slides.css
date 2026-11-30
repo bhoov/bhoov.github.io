@@ -24,6 +24,34 @@
   box-shadow: 0 0 0 1px var(--rule);
 }
 
+/* Each slide's number, faint, in the bottom right corner of the stage, counted by CSS so it follows any change to the
+   deck. A skipped slide (data-skip) is not counted and shows no number, so the numbers run on as the audience sees the
+   slides; the title slide counts as 1 and shows none. */
+.deck {
+  counter-reset: slide;
+}
+
+.slide:not([data-skip]) {
+  counter-increment: slide;
+}
+
+.slide::after {
+  content: counter(slide);
+  position: absolute;
+  right: 36px;
+  bottom: 22px;
+  font: 500 22px/1 var(--sans);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-muted);
+  opacity: 0.7;
+  pointer-events: none;
+}
+
+.slide.title-slide::after,
+.slide[data-skip]::after {
+  content: none;
+}
+
 .slide {
   position: absolute;
   inset: 0;
@@ -354,10 +382,34 @@
   opacity: 0;
 }
 
+/* A slide as it comes on screen takes its steps' state with no transition (lib/slides.js applyInstantly). */
+.slide.steps-instant,
+.slide.steps-instant * {
+  transition: none !important;
+}
+
 .slide [data-underline] .underline-part,
 .slide [data-underline]:not(:has(.underline-part)) {
   background: linear-gradient(var(--underline-color, currentColor), var(--underline-color, currentColor)) no-repeat left bottom / 0% var(--underline-width, 0.08em);
   transition: background-size 450ms ease;
+}
+
+/* A line on a slide, <hr class="line" />, such as an underline under part of an equation. It stands out of the flow,
+   where its translate puts it from the slide's top left corner (as on a pinned slide), so adding one moves nothing else.
+   In the slide editor: drag it, set its length with a side handle, its weight with the text size (it is 0.1em thick) and
+   its color with the color menu. underline="k" on its Box draws it from the left at click k. */
+.slide hr.line {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 400px;
+  height: 0.1em;
+  margin: 0;
+  border: 0;
+  font-size: 50px;
+  color: var(--text-primary);
+  background: currentColor;
+  --underline-width: 100%;
 }
 
 /* A part of an equation: the line sits under the equation's descenders and brackets. */

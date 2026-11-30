@@ -1,10 +1,10 @@
 // The slide editor's animation list (client.js): a column on the right, as in Google Slides, that lists the animations
 // of the slide on the stage in the order they play, and changes them. An animation is a Box attribute of a block
-// (lib/slide-headings.js): fadeIn="k" shows it at click k of its slide, fadeOut="k" hides it, and underline="k" draws the
-// underline under the parts its math marks with \htmlClass{underline-part}{…} (lib/slides.js). Animations with the same
+// (lib/slide-headings.js): fadeIn="k" shows it at click k of its slide, fadeOut="k" hides it, and underline="k" (Draw) draws a
+// line block from the left (+ Line in the toolbar), or the underline under the parts its math marks with \htmlClass{underline-part}{…} (lib/slides.js). Animations with the same
 // click play together: in the list, "With previous".
 //
-//   + Fade in, + Fade out, + Underline   add that animation to the selected block, last (it replaces one of the same
+//   + Fade in, + Fade out, + Draw        add that animation to the selected block, last (it replaces one of the same
 //                                        kind the block has)
 //   a row's name                         select its block; the pointer over a row outlines the block on the stage
 //   On click / With previous             start a new click, or play with the animation above
@@ -19,7 +19,7 @@
 const EFFECTS = [
   { key: 'fadeIn', attr: 'data-fade-in', label: 'Fade in' },
   { key: 'fadeOut', attr: 'data-fade-out', label: 'Fade out' },
-  { key: 'underline', attr: 'data-underline', label: 'Underline' },
+  { key: 'underline', attr: 'data-underline', label: 'Draw' }, // a line block, or the underline-part of an equation, drawn from the left
 ]
 const PLAY_STEP = 900 // ms between clicks in ▶ Play
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])

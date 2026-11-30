@@ -278,12 +278,17 @@ function shapePanel(canvas) {
 // --- in each dropdown, each drawing plays from the start when the dropdown opens, and only while it is open and on screen
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
 for (const details of document.querySelectorAll('details.cram-explainer')) {
+  // bhoov.com/blog change: on a slide (a SiteFigure in the deck), each drawing plays once from the start each time its
+  // slide is shown (SiteFigure sends toggle then), and holds the last frame before its fade; a click on it plays it again.
+  const onSlide = !!details.closest('.slide')
   const els = [...details.querySelectorAll('.ex-loop, .ex-well, .ex-shape')]
   const panels = els.map((el) => (el.matches('.ex-loop') ? loopPanel : el.matches('.ex-well') ? wellPanel : shapePanel)(el))
   const seen = new Set()
   let frame = 0, began = 0
   const tick = (now) => {
-    panels.forEach((panel, i) => seen.has(els[i]) && panel.draw((now - began) % panel.loop))
+    const t = now - began
+    panels.forEach((panel, i) => seen.has(els[i]) && panel.draw(onSlide ? Math.min(t, panel.still) : t % panel.loop))
+    if (onSlide && panels.every((panel) => t >= panel.still)) return // played once: hold the last frame
     frame = requestAnimationFrame(tick)
   }
   const sync = () => {
@@ -294,5 +299,25 @@ for (const details of document.querySelectorAll('details.cram-explainer')) {
   }
   els.forEach((el) => new IntersectionObserver(([e]) => { e.isIntersecting ? seen.add(el) : seen.delete(el); sync() }).observe(el))
   details.addEventListener('toggle', () => { began = performance.now(); sync() })
+  // On a slide, faint Play and Reset buttons stand beside each drawing (styled in cram-site.css): Play plays it once
+  // from the start, Reset stops it on its first frame. A click on the drawing itself also plays it.
+  if (onSlide) {
+    const play = () => { began = performance.now(); sync() }
+    const reset = () => { cancelAnimationFrame(frame); panels.forEach((panel) => panel.draw(0)) }
+    els.forEach((el) => {
+      el.style.cursor = 'pointer'
+      el.title = 'Click to play again'
+      el.addEventListener('click', play)
+      const bar = document.createElement('div')
+      bar.className = 'ex-replay'
+      bar.innerHTML = '<button type="button" data-act="play" title="Play" aria-label="Play">▶</button><button type="button" data-act="reset" title="Reset" aria-label="Reset">↺</button>'
+      bar.addEventListener('click', (event) => {
+        const act = event.target.closest('button')?.dataset.act
+        if (act === 'play') play()
+        if (act === 'reset') reset()
+      })
+      el.parentElement.append(bar)
+    })
+  }
   panels.forEach((panel) => panel.draw(0))
 }

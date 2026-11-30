@@ -21,7 +21,7 @@
 // IntersectionObserver cannot see, so the script loads at once instead of when the figure nears the viewport.
 // `steps` (a number) gives the figure that many clicks on its slide: hidden .cram-step elements beside the figure, which
 // the deck (bloggie/lib/slides.js) marks .shown one click at a time, and the figure's script watches. puzzles-figure
-// takes steps={2}: all four puzzles at once, then one at a time with the energy plot.
+// takes steps={1}: one click plays the puzzles one at a time with the energy plot; steps={2} first plays all four at once.
 import './cram-site.css'
 import './speed-figure.css'
 import './ebm-explainer.css'

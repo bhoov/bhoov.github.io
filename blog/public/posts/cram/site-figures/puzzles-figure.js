@@ -286,11 +286,11 @@ function init(root) {
     trajectory(p)
   }
 
-  // bhoov.com/blog change: on a slide of the deck, the deck's clicks play the figure (SiteFigure.astro steps={2} puts two
+  // bhoov.com/blog change: on a slide of the deck, the deck's clicks play the figure (SiteFigure.astro steps={n} puts n
   // hidden .cram-step elements beside it, which bloggie/lib/slides.js marks .shown one click at a time). When the slide
-  // comes, the four puzzles are unsolved; the first click plays all four at once, without the energy plot; the second
-  // plays them in turn with the energy plot, as Play does. Going back a click plays that click's animation again, and
-  // leaving the slide stops everything.
+  // comes, the four puzzles are unsolved. The last click plays them in turn with the energy plot, as Play does
+  // (data-pz-turns on the figure shows the plot); with steps={2}, the first click plays all four at once, without the
+  // plot. Going back a click plays that click's animation again, and leaving the slide stops everything.
   const deckSlide = root.closest('.slide')
   const marks = deckSlide ? [...root.parentElement.querySelectorAll(':scope > .cram-step')] : []
   let together = null, togetherRaf = 0, togetherT = 0 // the four puzzles playing at once: { token, runs: [{ p, clock, duration, done }] }
@@ -301,11 +301,14 @@ function init(root) {
     if (now === stage || !data) return
     stage = now
     fig.dataset.pzStage = String(Math.max(0, now))
+    const turns = marks.length > 0 && now >= marks.length
+    if (turns) fig.dataset.pzTurns = ''
+    else delete fig.dataset.pzTurns
     stopTogether(); stopPlay(false)
     for (const p of panels) { p.shown = null; p.traj = null; setStatus(p, 'ready'); delete p.el.dataset.pzDim; draw(p); note(p) }
     plotOf = null; drawPlot(); dim()
-    if (now === 1) playTogether()
-    else if (now >= 2) { sequence = true; playPanel(panels[0], true) }
+    if (turns) { sequence = true; playPanel(panels[0], true) }
+    else if (now >= 1) playTogether()
   }
   async function playTogether() {
     const token = {}

@@ -99,8 +99,10 @@
 .wrap dfn { font-style: normal; font-weight: 500; }
 
 /* On a slide (SiteFigure medium="slide", or a Svelte figure that the deck puts in <div class="wrap cram-slide">): the card
-   fills the demo area, and a dropdown shows its contents without its summary, which the slide's title replaces */
-.slide .demo > .wrap.cram-slide { max-width: none; margin: 0; padding: 0; }
+   fills the demo area, also inside a styled <Box> (a <div class="slide-box">, bloggie/lib/slide-headings.js), where the post
+   column's .wrap width and padding would otherwise shrink it, and a dropdown shows its contents without its summary, which the slide's title replaces */
+.slide .demo > .wrap.cram-slide,
+.slide .demo > .slide-box > .wrap.cram-slide { max-width: none; margin: 0; padding: 0; }
 .slide .wrap.cram-slide > :is(.cram-fig, .cram-explainer) { margin: 0; }
 .slide .wrap.cram-slide > .cram-explainer > summary { display: none; }
 /* A dropdown's one panel on a slide (SiteFigure part=1 or 2): its drawing alone, centered, as large as the stage allows */
@@ -119,13 +121,20 @@
 /* The engine draws a colored underline under a slide's .key (a legend key in text); the compute chart's legend keys
    draw their own line */
 .slide .cs-legend .key { padding-bottom: 0; border-bottom: 0; }
-/* The puzzles figure on a slide (SiteFigure steps={2}; puzzles-figure.js): the deck's clicks play it, so it has no Play
-   bar, shuffle buttons or Maze-Hard link; the names are large enough for the room; the energy plot keeps its place and
-   shows only on the second click, when the puzzles play one at a time */
+/* The puzzles figure on a slide (SiteFigure steps={1} or {2}; puzzles-figure.js): the deck's clicks play it, so it has no
+   Play bar, shuffle buttons or Maze-Hard link; the names are large enough for the room; the energy plot keeps its place
+   and shows only on the last click, when the puzzles play one at a time */
 .slide .wrap .cram-fig :is(.pz-bar, .pz-shuffle, a.pz-more) { display: none; }
 .slide .cram-fig .pz-name { padding: 0; font-size: 26px; font-weight: 600; line-height: 36px; }
 .slide .cram-fig .pz-note { font-size: 15px; }
 .slide .cram-fig .pz-plot { transition: opacity .3s ease; }
-.slide .cram-fig .pz-fig:not([data-pz-stage="2"]) .pz-plot { opacity: 0; }
+.slide .cram-fig .pz-fig:not([data-pz-turns]) .pz-plot { opacity: 0; }
 /* Maze-Hard on a slide: a narrower maze, so that the square maze fits the stage's height at a readable zoom */
 .slide .cram-fig .mh-body { grid-template-columns: minmax(0, 36fr) minmax(0, 64fr); }
+
+/* On a slide: faint Play and Reset buttons beside a dropdown's drawing (ebm-explainer.js), clearer under the pointer */
+.cram-slide :is(.ex-visual, .ex-row) { position: relative; }
+.cram-slide .ex-replay { position: absolute; top: 0; right: -52px; display: flex; flex-direction: column; gap: 8px; opacity: 0.35; transition: opacity 0.2s ease; }
+.cram-slide .ex-replay:hover, .cram-slide .ex-replay:focus-within { opacity: 1; }
+.cram-slide .ex-replay button { display: grid; place-items: center; width: 34px; height: 34px; padding: 0; font: 15px/1 var(--fig-sans); color: var(--ink); background: #fff; border: 1px solid var(--axis); border-radius: 999px; cursor: pointer; }
+.cram-slide .ex-replay button:hover { border-color: var(--ink); }

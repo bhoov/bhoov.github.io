@@ -108,12 +108,24 @@ export function initDeck(deck) {
     ]
   }
 
+  // A slide that comes on screen shows its steps as they are at once, with no fade: set before the slide is shown, so a
+  // block that fades in later is not seen at full strength for a moment (slides.css .steps-instant).
+  const applyInstantly = (slide, steps, step) => {
+    slide.classList.add('steps-instant')
+    applySteps(slide, steps, step)
+    void slide.offsetWidth
+    slide.classList.remove('steps-instant')
+  }
+  slides.forEach((slide) => applyInstantly(slide, stepsOf(slide), 0))
+
   let animated = false // the first show, at load, has no animation
   function show(i, s, { broadcast = true, still = false } = {}) {
     const was = index
     index = Math.max(0, Math.min(slides.length - 1, i))
     const steps = stepsOf(slides[index])
     step = Math.max(0, Math.min(steps.length, s))
+    const arriving = was !== index || !animated
+    if (arriving) applyInstantly(slides[index], steps, step)
     slides.forEach((slide, k) => {
       slide.classList.toggle('active', k === index)
       slide.classList.toggle('before', k < index)
@@ -129,7 +141,7 @@ export function initDeck(deck) {
     })
     if (animated && !still) animate(was, index)
     animated = true
-    applySteps(slides[index], steps, step)
+    if (!arriving) applySteps(slides[index], steps, step)
     count.textContent = `${index + 1} / ${slides.length}`
     progress.style.width = `${(100 * (index + (steps.length ? step / steps.length : 1))) / slides.length}%`
     notesPanel.innerHTML = notesOf(slides[index])
