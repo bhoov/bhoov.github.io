@@ -87,8 +87,9 @@ const embedBody = kind === 'embed' && Astro.slots.has('default')
 const bodyKinds = ['text', 'reasons', 'equation', 'problem', 'table']
 const body = bodyKinds.includes(kind) && Astro.slots.has('default')
   ? ownIds(await Astro.slots.render('default'))
-      .replace(/<li>(\s*)<span class="katex">/g, '<li>$1<span class="katex sym">')
-      .replace(/<li>(\s*)<strong>/g, '<li>$1<strong class="lead">')
+      // Under `npm run dev`, jump to source (bloggie/jump/) gives these tags attributes, so allow them.
+      .replace(/<li([^>]*)>(\s*)<span class="katex"/g, '<li$1>$2<span class="katex sym"')
+      .replace(/<li([^>]*)>(\s*)<strong(?=[\s>])/g, '<li$1>$2<strong class="lead"')
   : ''
 const devSlot = edit != null && Astro.slots.has('default') && !bodyKinds.includes(kind) && kind !== 'embed' ? ownIds(await Astro.slots.render('default')) : null
 const devNote = edit != null && hasNote ? ownIds(await Astro.slots.render('note')) : null
