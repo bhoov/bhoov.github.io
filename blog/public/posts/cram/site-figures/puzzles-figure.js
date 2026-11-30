@@ -104,6 +104,7 @@ function init(root) {
     for (const p of panels) { setStatus(p, 'ready'); p.shown = null; draw(p); note(p) }
     drawPlot()
     for (const p of panels) trajectory(p) // solve the four puzzles now, in order, so that Play starts at once
+    if (deckSlide) syncSlide() // bhoov.com/blog change: the slide may have been shown, and clicked, before the data came
   }
 
   // ---------------------------------------------------------------- drawing
@@ -250,7 +251,7 @@ function init(root) {
       hit.append(...p.hit.childNodes)
       p.hit.replaceWith(hit)
       p.hit = hit
-      hit.addEventListener('click', () => { stopPlay(true); playPanel(p, false) })
+      hit.addEventListener('click', () => { stopTogether(); stopPlay(true); playPanel(p, false) }) // bhoov.com/blog change: stopTogether (a slide's four at once)
       const shuffle = document.createElement('button')
       shuffle.type = 'button'
       shuffle.className = 'pz-shuffle'
@@ -285,6 +286,71 @@ function init(root) {
     trajectory(p)
   }
 
+  // bhoov.com/blog change: on a slide of the deck, the deck's clicks play the figure (SiteFigure.astro steps={2} puts two
+  // hidden .cram-step elements beside it, which bloggie/lib/slides.js marks .shown one click at a time). When the slide
+  // comes, the four puzzles are unsolved; the first click plays all four at once, without the energy plot; the second
+  // plays them in turn with the energy plot, as Play does. Going back a click plays that click's animation again, and
+  // leaving the slide stops everything.
+  const deckSlide = root.closest('.slide')
+  const marks = deckSlide ? [...root.parentElement.querySelectorAll(':scope > .cram-step')] : []
+  let together = null, togetherRaf = 0, togetherT = 0 // the four puzzles playing at once: { token, runs: [{ p, clock, duration, done }] }
+  let stage = null
+  function stopTogether() { together = null; cancelAnimationFrame(togetherRaf); togetherRaf = 0 }
+  function syncSlide() {
+    const now = deckSlide.classList.contains('active') ? marks.filter((m) => m.classList.contains('shown')).length : -1
+    if (now === stage || !data) return
+    stage = now
+    fig.dataset.pzStage = String(Math.max(0, now))
+    stopTogether(); stopPlay(false)
+    for (const p of panels) { p.shown = null; p.traj = null; setStatus(p, 'ready'); delete p.el.dataset.pzDim; draw(p); note(p) }
+    plotOf = null; drawPlot(); dim()
+    if (now === 1) playTogether()
+    else if (now >= 2) { sequence = true; playPanel(panels[0], true) }
+  }
+  async function playTogether() {
+    const token = {}
+    together = { token, runs: [] }
+    for (const p of panels) { setStatus(p, 'searching'); note(p) }
+    fig.dataset.pzState = 'playing'
+    announce('Playing: all four puzzles at once.')
+    const trajs = await Promise.all(panels.map(trajectory)) // solved in the background when the data came, so this is quick
+    if (together?.token !== token) return
+    together.runs = panels.map((p, k) => {
+      const traj = trajs[k]
+      p.traj = traj
+      setStatus(p, 'playing')
+      show(p, traj.frames[0]); draw(p); note(p)
+      const shownFrames = Math.max(1, traj.frames.length - 1)
+      return { p, clock: 0, done: false, duration: reduced() ? STILLS.length * STILL_SECONDS : Math.min(SECONDS[p.task], Math.max(1.2, STEP_SECONDS * Math.min(shownFrames, traj.moves))) }
+    })
+    togetherT = performance.now()
+    togetherRaf = requestAnimationFrame(tickTogether)
+  }
+  function tickTogether() {
+    togetherRaf = 0
+    if (!together) return
+    const now = performance.now()
+    const dt = Math.min(0.1, (now - togetherT) / 1000)
+    togetherT = now
+    for (const run of together.runs) {
+      if (run.done) continue
+      run.clock += dt
+      const u = Math.min(1, run.clock / run.duration)
+      if (u >= 1) { finish(run.p); run.done = true; continue }
+      const v = reduced() ? STILLS[Math.min(STILLS.length - 1, Math.floor(u * STILLS.length))] : u
+      show(run.p, frameAt(run.p.traj, v * run.p.traj.moves))
+      draw(run.p); note(run.p)
+    }
+    if (together.runs.some((run) => !run.done)) { togetherRaf = requestAnimationFrame(tickTogether); return }
+    together = null
+    dim()
+    announce(panels.every((q) => q.status === 'solved') ? 'All four puzzles are solved.' : 'Done.')
+  }
+  if (deckSlide) {
+    const watch = new MutationObserver(syncSlide)
+    for (const el of [deckSlide, ...marks]) watch.observe(el, { attributes: true, attributeFilter: ['class'] })
+  }
+
   playBtn.addEventListener('click', () => {
     if (play?.sequence) { stopPlay(true); announce('Stopped.'); return }
     stopPlay(true)
@@ -309,8 +375,8 @@ function init(root) {
   markDot()
 
   // ---------------------------------------------------------------- when to start, redraw and pause
-  let started = false
-  new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { if (!started) { started = true; start().catch((e) => { console.error('puzzles figure:', e); if (!live) status.textContent = 'A still: each puzzle as the trained model solved it. The models could not be loaded to run here.' }) } } }, { rootMargin: '600px 0px' }).observe(fig)
+  let started = false // bhoov.com/blog change: on a slide (deckSlide), the data load at once, since the deck hides the slides it does not show
+  new IntersectionObserver((es) => { if (deckSlide || es.some((e) => e.isIntersecting)) { if (!started) { started = true; start().catch((e) => { console.error('puzzles figure:', e); if (!live) status.textContent = 'A still: each puzzle as the trained model solved it. The models could not be loaded to run here.' }) } } }, { rootMargin: '600px 0px' }).observe(fig)
   new IntersectionObserver((es) => {
     visible = es.some((e) => e.isIntersecting)
     if (visible && play?.panel.traj && !raf) { lastT = performance.now(); raf = requestAnimationFrame(tick) }

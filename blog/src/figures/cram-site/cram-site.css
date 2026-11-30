@@ -35,6 +35,8 @@
   color: var(--ink);
   letter-spacing: normal;
 }
+/* On a slide the figure fills the stage, so it needs no frame. */
+.slide .wrap .cram-fig, .slide .wrap .cram-fig img { border: 0; }
 @media (width <= 640px) {
   .wrap .cram-fig { padding: 18px; }
   /* Bloggie's wide figures keep 1.5rem of page on each side; on a phone the card uses the whole column */
@@ -117,5 +119,13 @@
 /* The engine draws a colored underline under a slide's .key (a legend key in text); the compute chart's legend keys
    draw their own line */
 .slide .cs-legend .key { padding-bottom: 0; border-bottom: 0; }
+/* The puzzles figure on a slide (SiteFigure steps={2}; puzzles-figure.js): the deck's clicks play it, so it has no Play
+   bar, shuffle buttons or Maze-Hard link; the names are large enough for the room; the energy plot keeps its place and
+   shows only on the second click, when the puzzles play one at a time */
+.slide .wrap .cram-fig :is(.pz-bar, .pz-shuffle, a.pz-more) { display: none; }
+.slide .cram-fig .pz-name { padding: 0; font-size: 26px; font-weight: 600; line-height: 36px; }
+.slide .cram-fig .pz-note { font-size: 15px; }
+.slide .cram-fig .pz-plot { transition: opacity .3s ease; }
+.slide .cram-fig .pz-fig:not([data-pz-stage="2"]) .pz-plot { opacity: 0; }
 /* Maze-Hard on a slide: a narrower maze, so that the square maze fits the stage's height at a readable zoom */
 .slide .cram-fig .mh-body { grid-template-columns: minmax(0, 36fr) minmax(0, 64fr); }

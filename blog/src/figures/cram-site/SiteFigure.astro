@@ -1,7 +1,8 @@
 ---
 // One of the CRAM post's hand-written figures from prefrontal.ai (github.com/Prefrontal-AI/website, public/assets/posts/cram/).
 // They are plain HTML, CSS and JavaScript, kept as the site wrote them, so that a fix there can be copied here unchanged
-// (one change, marked "bhoov.com/blog change": ebm-explainer.js sizes its canvases so that a slide can enlarge them):
+// (changes marked "bhoov.com/blog change": ebm-explainer.js sizes its canvases so that a slide can enlarge them, and
+// puzzles-figure.js plays on the deck's clicks):
 //   <name>.html, <name>.css            here, in src/figures/cram-site/ (the CSS with .dm-a-body renamed to .wrap)
 //   <name>.js and the files it loads   public/posts/cram/site-figures/ (served as they are: the scripts find their
 //                                      worker, engine and data next to themselves, by import.meta.url)
@@ -10,22 +11,26 @@
 //
 //   <SiteFigure name="speed-figure" />
 //
-// ebm-explainer.js runs both dropdowns, ebm-explainer and ebm-training, so ebm-training has no script of its own.
+// ebm-explainer.js runs both dropdowns, ebm-explainer and ebm-training, so each of them loads it: a page or deck can
+// hold one without the other. The browser runs a module once, however many figures import it.
 //
 // On a slide (medium="slide", which the deck passes to every figure tag), the figure sits in a .wrap of its own, since
 // the site's styles are scoped to the post's column; a dropdown is open, with its summary hidden (cram-site.css), and
 // its drawings start over each time their slide is shown. `part` (1 or 2) shows one row of a dropdown, its drawing
 // only, large; the slide's title says what it shows. A dropdown can so be on two slides, so on a slide it has no id. A deck stacks its slides and hides all but one, which an
 // IntersectionObserver cannot see, so the script loads at once instead of when the figure nears the viewport.
+// `steps` (a number) gives the figure that many clicks on its slide: hidden .cram-step elements beside the figure, which
+// the deck (bloggie/lib/slides.js) marks .shown one click at a time, and the figure's script watches. puzzles-figure
+// takes steps={2}: all four puzzles at once, then one at a time with the energy plot.
 import './cram-site.css'
 import './speed-figure.css'
 import './ebm-explainer.css'
 import './puzzles-figure.css'
 import './maze-hard-figure.css'
 
-const { name, medium = 'blog', part } = Astro.props
+const { name, medium = 'blog', part, steps = 0 } = Astro.props
 const slide = medium === 'slide'
-const SCRIPTS = { 'speed-figure': 'speed-figure.js', 'ebm-explainer': 'ebm-explainer.js', 'puzzles-figure': 'puzzles-figure.js', 'maze-hard-figure': 'maze-hard-figure.js' }
+const SCRIPTS = { 'speed-figure': 'speed-figure.js', 'ebm-explainer': 'ebm-explainer.js', 'ebm-training': 'ebm-explainer.js', 'puzzles-figure': 'puzzles-figure.js', 'maze-hard-figure': 'maze-hard-figure.js' }
 const fragments = import.meta.glob('./*.html', { query: '?raw', import: 'default', eager: true })
 const source = fragments[`./${name}.html`]
 if (source === undefined) throw new Error(`SiteFigure: no src/figures/cram-site/${name}.html`)
@@ -67,6 +72,6 @@ const restart = key && `{
   }
 }`
 ---
-{slide ? <div class="wrap cram-slide" data-cram-slide={key} data-part={part}><Fragment set:html={html} /></div> : <Fragment set:html={html} />}
+{slide ? <div class="wrap cram-slide" data-cram-slide={key} data-part={part}><Fragment set:html={html} />{Array.from({ length: steps }, () => <span class="step cram-step" hidden />)}</div> : <Fragment set:html={html} />}
 {loader && <script type="module" is:inline set:html={loader} />}
 {restart && <script type="module" is:inline set:html={restart} />}

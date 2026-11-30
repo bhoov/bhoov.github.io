@@ -290,5 +290,26 @@
     "year": 2026,
     "venue": "arXiv:2609.36126",
     "url": "https://arxiv.org/abs/2609.36126"
+  },
+  "team2025hidden": {
+    "type": "artifact",
+    "title": "The Hidden Drivers of HRM's Performance on ARC-AGI",
+    "authors": [
+      "ARC Prize Team"
+    ],
+    "year": 2025,
+    "venue": "ARC Prize blog",
+    "url": "https://arcprize.org/blog/hrm-analysis"
+  },
+  "ren2026your": {
+    "type": "paper",
+    "title": "Are Your Reasoning Models Reasoning or Guessing? A Mechanistic Analysis of Hierarchical Reasoning Models",
+    "authors": [
+      "Zirui Ren",
+      "Ziming Liu"
+    ],
+    "year": 2026,
+    "venue": "arXiv:2601.10679",
+    "url": "https://arxiv.org/abs/2601.10679"
   }
 }
