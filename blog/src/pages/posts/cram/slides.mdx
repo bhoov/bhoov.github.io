@@ -50,7 +50,7 @@ Culprit: **BackProp Through Time** (BPTT)
 </Box>
 
 <Box style="position: absolute; inset: 230px 0 auto; scale: 1.3; transform-origin: top center">
-<SiteFigure name="ebm-training" part={1} />
+<SiteFigure name="ebm-training" part={1} steps={1} />
 </Box>
 
 <Notes>The energy of Hopfield and Tank (1985), with learned weights. 42 ms of training on one H200 for Sudoku-Extreme, 132 ms for Maze-Unique.</Notes>
@@ -184,11 +184,11 @@ $$
 
 ## [video bg=#ffffff] Pseudolikelihood Shapes the Energy Around a Solution
 
-<video autoplay muted loop playsinline preload="auto" width="860" height="896" poster={plPoster.src} style="scale: 0.913">
+<video muted playsinline preload="auto" width="860" height="896" poster={plPoster.src} data-play-at="1" style="scale: 0.913">
 <source src={plVideo} type="video/mp4" />
 </video>
 
-<Notes>Pseudolikelihood on a real Sudoku-Extreme solution. The green arrow pulls the solution's energy down; each orange board is the solution with one cell changed, and its energy is pushed up. The well around the solution deepens as training runs. The training half of the post's first figure (the 24.8 s social video, submissions/init-social/00_fig1.mp4), 11 s, looping.</Notes>
+<Notes>Pseudolikelihood on a real Sudoku-Extreme solution. The green arrow pulls the solution's energy down; each orange board is the solution with one cell changed, and its energy is pushed up. The well around the solution deepens as training runs. Click to play: the training half of the post's first figure (the 24.8 s social video, submissions/init-social/00_fig1.mp4), 11 s, once.</Notes>
 
 ## [equation eqSize=60 pinned=true titleStyle="font-size: 74px; translate: 0px -20px"] Reasoning Minimizes This Energy
 
@@ -262,11 +262,11 @@ Each **retrained** with its authors' code and recipe
 
 ## [video bg=#000000] CRAM Trains 215,000× Faster Than TRM
 
-<video autoplay playsinline preload="auto" width="1920" height="1080" poster={teaserPoster.src} data-start="0.4">
+<video playsinline preload="auto" width="1920" height="1080" poster={teaserPoster.src} data-start="0.4" data-play-at="1">
 <source src={teaserVideo} type="video/mp4" />
 </video>
 
-<Notes>The teaser from the paper's thread, with its soundtrack (16.5 s; it starts past its 0.4 s title frame and holds its last frame). A CRAM model trains in 42 ms; in the time TRM trains one model (2 h 32 min on one H200), CRAM trains 215,056. The clock runs at real time for the first second, then speeds up. The browser may start it muted if the page has not been clicked yet.</Notes>
+<Notes>Click to play: the slide opens on the teaser's first frame, and the next click (or a click on the video) plays it with its soundtrack (16.5 s, past its 0.4 s title frame; it holds its last frame). A CRAM model trains in 42 ms; in the time TRM trains one model (2 h 32 min on one H200), CRAM trains 215,056. The clock runs at real time for the first second, then speeds up. The browser may start it muted if the page has not been clicked yet.</Notes>
 
 ## [demo zoom=1.45] N-Queens and Graph Colouring: Seconds, Not Hours
 
@@ -345,30 +345,30 @@ A high score shows only that a model learned **a few pairwise rules**
 
 <Notes>Maze-Hard (from the HRM paper): 1,000 training and 1,000 test mazes of 30 by 30 cells, each cell a wall, open, the start S or the goal G. The label is one shortest path from S to G (when there are several, the one breadth-first search finds with the neighbour order down, left, right, up). Unlike Maze-Unique, the mazes have loops. On Maze-Unique the learned energy fills dead ends from the all-open board until only the path is left. On Maze-Hard, dead-end filling leaves every loop in place, and which side of a loop to take depends on the distances to G, which no fixed local window contains. A local pairwise energy over the answers alone solves none of 100 development mazes. The mazes shown: Maze-Unique test maze 0 and Maze-Hard test maze 51, each with its labeled path in green.</Notes>
 
-## [equation eqSize=48] Add a Layer of Hidden Neurons
+## [equation eqSize=48 pinned=true] Add a Layer of Hidden Neurons
 
-<Box style="font-size: 38px; color: var(--text-secondary); text-align: center; margin-top: 24px">
+<Box style="font-size: 46px; color: var(--text-secondary); text-align: left; margin-top: 24px; translate: 88px 203px; width: 1424px">
 **1.** Hidden neurons settle, one per open cell
 </Box>
 
+<Box style="translate: 88px 323px; width: 1424px">
 $$
 E_z(\state{\boldsymbol{z}}) = \sum\nolimits_i \Big[\tfrac{\coupling{m}}{2}\,\state{z_i}^2 - \tfrac{1}{2}\sum\nolimits_{j \in \mathcal{N}(i)} \state{z_i}\,\state{z_j}\Big] - \state{z_{\mathrm{G}}}
 $$
+</Box>
 
-<Box style="font-size: 38px; color: var(--text-secondary); text-align: center">
+<Box style="font-size: 46px; color: var(--text-secondary); text-align: left; translate: 88px 488px; width: 1424px">
 **2.** Answers relax, linked through the settled $\state{\boldsymbol{z}}^\star$
 </Box>
 
+<Box style="translate: 88px 586px; width: 1424px">
 $$
 \state{\boldsymbol{x}_i} \leftarrow -\sum\nolimits_j \big(\coupling{\bar{\boldsymbol{K}}_{ij}} - \coupling{L_{ij}}(\state{\boldsymbol{z}}^\star)\operatorname{diag}(0,1)\big)\,\state{\boldsymbol{p}_j} - \coupling{\boldsymbol{b}_i}
 $$
-
-<Box style="font-size: 42px; text-align: center">
-**+11 learned parameters**: 29 in all
 </Box>
 
-<Box style="font-size: 26px; color: var(--text-muted); text-align: center">
-$\coupling{L_{ij}} = \coupling{\kappa}_{j-i}\,\alpha_{ij} + \coupling{\kappa}_{i-j}\,\alpha_{ji}$, with $\alpha_{ij}$ a softmax over the neighbours $j$ of $\log \state{z_j}^\star$ plus a learned preference for each direction; the 11 are five $\coupling{\kappa}$, five preferences and $\coupling{m}$
+<Box style="font-size: 40px; text-align: center; translate: 88px 774px; width: 1424px">
+**+11 learned parameters**: 29 total
 </Box>
 
 <Notes>A maze is solved with two relaxations, one after the other. First the hidden layer settles: each open cell has one linear neuron, and its energy has a mass term (one learned number, m, greater than 4), a reward for neighbouring outputs that are both large, and a unit input at the goal G. It is strictly convex, so it has one minimum, and each update replaces a neuron's output by the sum of its neighbours' outputs (plus 1 at G) divided by m; it settles in about as many updates as the longest distance to G. The settled field falls off with distance from G. Second, the answers relax with the Maze-Unique update, plus links: each cell attends over itself and its four neighbours with weights proportional to e^beta times z*, and the links lower the cost of two linked cells being on together (the on-on entry). With kappa = 0 it is the Maze-Unique model. 11 learned parameters are added to Maze-Unique's 18: five link strengths kappa, five direction preferences beta, and the mass m. Pseudolikelihood fits the answer weights, an adjoint solver fits the hidden ones, without differentiating through either relaxation; less than 30 seconds of training.</Notes>
@@ -376,10 +376,10 @@ $\coupling{L_{ij}} = \coupling{\kappa}_{j-i}\,\alpha_{ij} + \coupling{\kappa}_{i
 ## [demo zoom=1.1] One Hidden Layer Solves Maze-Hard
 
 <Box style="translate: 0px -16px">
-<SiteFigure name="maze-hard-figure" />
+<SiteFigure name="maze-hard-figure" steps={1} />
 </Box>
 
-<Notes>Maze-Hard (from HRM) has mazes with loops, and its answer is the shortest path. No local window of the maze shows a cell's distance to the goal, so pair costs between visible cells cannot solve it. One layer of hidden neurons can compute that distance: CRAM with a hidden layer solves 99.9% of the 1,000 test mazes with 29 parameters, against 88% to 89% for the best looped models and neural cellular automata. Learning such hidden quantities in general, without knowing the task's design, is open. Press Play. Phase 1 relaxes the hidden neurons, phase 2 the visible cells.</Notes>
+<Notes>Maze-Hard (from HRM) has mazes with loops, and its answer is the shortest path. No local window of the maze shows a cell's distance to the goal, so pair costs between visible cells cannot solve it. One layer of hidden neurons can compute that distance: CRAM with a hidden layer solves 99.9% of the 1,000 test mazes with 29 parameters, against 88% to 89% for the best looped models and neural cellular automata. Learning such hidden quantities in general, without knowing the task's design, is open. Click to play (or press Play): phase 1 relaxes the hidden neurons, phase 2 the visible cells.</Notes>
 
 ## [text pinned=true titleStyle="font-size: 66px"] Learning Latent Variables is an Open Problem
 
@@ -397,13 +397,13 @@ General reasoning needs to learn meaningful latents
 
 <Notes>For Maze-Hard we designed the hidden layer: we knew the answer depends on the distance to the goal, so we gave the model a layer that computes it. Scaling energies to general reasoning, such as ARC (the Abstraction and Reasoning Corpus), needs the hidden quantities themselves to be learned from data, without knowing the task's design. On the right, three ARC tasks, one example each and the test: copy the input into each of its coloured cells; every coloured cell falls to the bottom; red grows yellow corners and blue an orange cross. Each needs its own hidden rule, inferred from a few examples. This is the open problem, and the next step for this line of work.</Notes>
 
-## [text pinned=true] Energies Learn to Reason, 1,000× Faster
+## [text pinned=true] Energies Learn to Reason, 1000× Faster
 
 <Box style="translate: 88px 180px; width: 560px">
 <img src={plPoster.src} width={plPoster.width} height={plPoster.height} style="width: 560px; height: auto" alt="Training CRAM: the energy of a Sudoku solution is pulled down and the energies of the solution with one cell changed are pushed up" />
 </Box>
 
-<Box style="translate: 739px 273px; width: 923px; font-size: 36px">
+<Box style="translate: 738px 347px; width: 923px; font-size: 36px">
 - **>1,000× faster** training than looped models
 - **282× fewer operations** at the same accuracy
 - **Never stops** at a wrong answer
@@ -411,11 +411,15 @@ General reasoning needs to learn meaningful latents
 - ⚠️Sudoku and Maze benchmarks are **too easy**⚠️
 </Box>
 
-<Box style="translate: 1227px 687px; width: 170px; scale: 0.847">
+<Box style="translate: 733px 208px; width: 821px; font-size: 44px">
+Explicit energy is an **extremely promising** direction for reasoning
+</Box>
+
+<Box style="translate: 829px 725px; width: 170px; scale: 0.847">
 <img src={qrCram.src} width="170" height="170" style="width: 170px; height: 170px" alt="QR code for bhoov.com/research/cram" />
 </Box>
 
-<Box style="translate: 1179px 852px; width: 300px; text-align: left; font-size: 24px; color: var(--text-secondary)">
+<Box style="translate: 1017px 799px; width: 300px; text-align: left; font-size: 24px; color: var(--text-secondary)">
 bhoov.com/research/cram
 </Box>
 
