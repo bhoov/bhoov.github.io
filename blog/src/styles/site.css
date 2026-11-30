@@ -1,5 +1,8 @@
-/* Inter and JetBrains Mono, the main site's fonts (bhoov.com). @import must come before every other rule. */
-@import url("https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&family=JetBrains+Mono:wght@400;500&display=swap");
+/* Inter and JetBrains Mono, the main site's fonts (bhoov.com), from npm (Fontsource) and served with the blog, so pages
+   and decks need no internet. @import must come before every other rule. */
+@import "@fontsource-variable/inter/opsz.css";
+@import "@fontsource/jetbrains-mono/400.css";
+@import "@fontsource/jetbrains-mono/500.css";
 
 /* This blog's own styles, loaded after Bloggie's (bloggie/styles/site.css), so a rule here wins over the engine's.
    Every .css file in src/styles/ is loaded on every page; change or delete these to suit the blog. */
@@ -78,7 +81,7 @@ blockquote.pullquote {
    --------------------------------------------------------------------------------------------------------------- */
 
 :root {
-  --sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --sans: "Inter Variable", "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
   --serif: var(--sans); /* the main site sets everything in Inter, prose included */
   --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 }
