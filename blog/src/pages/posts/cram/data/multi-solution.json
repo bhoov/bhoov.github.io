@@ -1,0 +1,271 @@
+{
+  "source": "The paper's Table 2 (tables/multi-solution.tex, written by scripts/make_tables.py), laid out as its two-row panel (tables/multi-solution-panel-n20.tex): mean over three training seeds on GRAM's test sets. Each task: [score, Cov@20]; the score is solved (%) or conflicts of the kept answer, and Cov@20 is null on a one-sample row. N = 1 keeps one sample; N = 20 keeps the majority vote of 20 samples for GRAM and the lowest-energy sample of 20 for EBR and CRAM. HRM and TRM are deterministic, so they have one row. Each task trains its own model; params and fit time give the bound over the four tasks, as the paper's panel does: the most for CRAM and the hand-set energy, the least for a looped model. published: the authors' accuracy, shown where our reproduction scored lower.",
+  "tasks": [
+    {
+      "key": "nq8",
+      "label": "N-Queens 8×8",
+      "score": "Solved (%)",
+      "lowerIsBetter": false
+    },
+    {
+      "key": "nq10",
+      "label": "N-Queens 10×10",
+      "score": "Solved (%)",
+      "lowerIsBetter": false
+    },
+    {
+      "key": "gc8",
+      "label": "Graph colouring 8",
+      "score": "Conflicts",
+      "lowerIsBetter": true
+    },
+    {
+      "key": "gc10",
+      "label": "Graph colouring 10",
+      "score": "Conflicts",
+      "lowerIsBetter": true
+    }
+  ],
+  "models": [
+    {
+      "name": "HRM",
+      "kind": "looped",
+      "params": "27.3M",
+      "fit": "≥ 41 min",
+      "rows": [
+        {
+          "n": null,
+          "nq8": [
+            84.41,
+            58.8
+          ],
+          "nq10": [
+            37.8,
+            10.7,
+            "published"
+          ],
+          "gc8": [
+            139.7,
+            20.6
+          ],
+          "gc10": [
+            182.7,
+            6.2
+          ]
+        }
+      ]
+    },
+    {
+      "name": "TRM",
+      "kind": "looped",
+      "params": "6.8M",
+      "fit": "≥ 54 min",
+      "rows": [
+        {
+          "n": null,
+          "nq8": [
+            67.39,
+            51.4
+          ],
+          "nq10": [
+            17.5,
+            3.3,
+            "published"
+          ],
+          "gc8": [
+            118,
+            21.8
+          ],
+          "gc10": [
+            169,
+            6.9
+          ]
+        }
+      ]
+    },
+    {
+      "name": "GRAM",
+      "kind": "looped",
+      "params": "10.9M",
+      "fit": "≥ 53 min",
+      "rows": [
+        {
+          "n": 1,
+          "nq8": [
+            99.44,
+            null
+          ],
+          "nq10": [
+            88.91,
+            null
+          ],
+          "gc8": [
+            3.3,
+            null
+          ],
+          "gc10": [
+            52.7,
+            null
+          ]
+        },
+        {
+          "n": 20,
+          "nq8": [
+            100,
+            97.9
+          ],
+          "nq10": [
+            99.98,
+            92.9
+          ],
+          "gc8": [
+            3.3,
+            87.9
+          ],
+          "gc10": [
+            52.7,
+            37.8
+          ]
+        }
+      ]
+    },
+    {
+      "name": "EBR",
+      "kind": "looped",
+      "params": "7.1M",
+      "fit": "≥ 3.2 h",
+      "rows": [
+        {
+          "n": 1,
+          "nq8": [
+            100,
+            null
+          ],
+          "nq10": [
+            99.31,
+            null
+          ],
+          "gc8": [
+            0,
+            null
+          ],
+          "gc10": [
+            0.3,
+            null
+          ]
+        },
+        {
+          "n": 20,
+          "nq8": [
+            99.95,
+            98.1
+          ],
+          "nq10": [
+            99.99,
+            92.5
+          ],
+          "gc8": [
+            2.7,
+            88.9
+          ],
+          "gc10": [
+            0.7,
+            54.8
+          ]
+        }
+      ]
+    },
+    {
+      "name": "CRAM",
+      "kind": "cram",
+      "params": "≤ 869",
+      "fit": "≤ 6.8 s",
+      "rows": [
+        {
+          "n": 1,
+          "nq8": [
+            99.95,
+            null
+          ],
+          "nq10": [
+            99.45,
+            null
+          ],
+          "gc8": [
+            0,
+            null
+          ],
+          "gc10": [
+            0.3,
+            null
+          ]
+        },
+        {
+          "n": 20,
+          "nq8": [
+            100,
+            97.9
+          ],
+          "nq10": [
+            99.99,
+            93.6
+          ],
+          "gc8": [
+            0,
+            88.9
+          ],
+          "gc10": [
+            0,
+            52.6
+          ]
+        }
+      ]
+    },
+    {
+      "name": "hand-set",
+      "kind": "hand",
+      "params": "≤ 2",
+      "fit": "—",
+      "rows": [
+        {
+          "n": 1,
+          "nq8": [
+            100,
+            null
+          ],
+          "nq10": [
+            99.99,
+            null
+          ],
+          "gc8": [
+            0,
+            null
+          ],
+          "gc10": [
+            0,
+            null
+          ]
+        },
+        {
+          "n": 20,
+          "nq8": [
+            100,
+            98.4
+          ],
+          "nq10": [
+            100,
+            95.5
+          ],
+          "gc8": [
+            0,
+            90.6
+          ],
+          "gc10": [
+            0,
+            55.2
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+<details class="cram-explainer" id="how-does-an-energy-based-model-train">
+<summary>How can energy-based models be trained?</summary>
+<ol class="ex-rows">
+<li class="ex-row">
+<div class="ex-text"><p><strong>Looped models learn by backpropagation through time (BPTT).</strong> BPTT runs the inference steps, measures the error between the output and the answer, and corrects a portion of the entire path accordingly. Large energy-based reasoners ((cite)) are trained the same way, through their descent.</p></div>
+<div class="ex-visual"><svg class="ex-loop" data-mode="bptt" viewBox="0 0 244 150" role="img" aria-label="A looped model's steps spiral from the input to a resting point away from the answer. The error is sent back through every step, the weights are updated, and the steps move so they end closer to the answer."></svg><ol class="ex-stages" aria-hidden="true"><li>Roll out</li><li>Compare</li><li>Backpropagate</li><li>Update</li></ol></div>
+</li>
+<li class="ex-row">
+<div class="ex-text"><p><strong>Energy landscapes can be shaped directly.</strong> So long as we know what "real-looking" solution is and what a "fake-looking" solution is, we can shape an energy landscape: low-energy for real data, high-energy for fake data. This lets you train with no backpropagation through any path. The <a href="#fig-overview">figure above</a> shows how CRAM does this.</p></div>
+<canvas class="ex-shape" role="img" aria-label="A flat schematic landscape deforms into wells of different depths, with hills between them."></canvas>
+</li>
+</ol>
+</details>

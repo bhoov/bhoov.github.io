@@ -1,0 +1,212 @@
+{
+ "about": "The paper's Table 2 (Sudoku-Extreme and Maze-Unique). Written by src/figures/results-table/make-data.mjs.",
+ "source": {
+  "repository": "github.com/Prefrontal-AI/energy-reasoning-sudoku-maze",
+  "commit": "dccb3d4 2026-11-12",
+  "file": "RESULTS.md"
+ },
+ "test_sets": {
+  "sudoku": "412,786 Sudoku-Extreme puzzles (the official test set less 10,000 development puzzles)",
+  "maze": "1,000 Maze-Unique mazes"
+ },
+ "rows": [
+  {
+   "name": "HRM",
+   "kind": "looped",
+   "sudoku": {
+    "solved": 54.62,
+    "sd": 4.18,
+    "published": false,
+    "params": "27.0M",
+    "flop": 220000000000,
+    "fit": "1.2 h",
+    "fit_s": 4320
+   },
+   "maze": {
+    "solved": 39.97,
+    "sd": 33.9,
+    "published": false,
+    "params": "27.0M",
+    "flop": 3010000000000,
+    "fit": "7.1 h",
+    "fit_s": 25560
+   }
+  },
+  {
+   "name": "TRM",
+   "kind": "looped",
+   "sudoku": {
+    "solved": 85.73,
+    "sd": 0.74,
+    "published": false,
+    "params": "5.0M",
+    "flop": 411000000000,
+    "fit": "2.5 h",
+    "fit_s": 9000
+   },
+   "maze": {
+    "solved": 92.23,
+    "sd": 13.37,
+    "published": false,
+    "params": "6.8M",
+    "flop": 3840000000000,
+    "fit": "15.6 h",
+    "fit_s": 56160
+   }
+  },
+  {
+   "name": "GRAM",
+   "kind": "looped",
+   "sudoku": {
+    "solved": 96.1,
+    "sd": null,
+    "published": true,
+    "params": "9.1M",
+    "flop": 8510000000000,
+    "fit": "3.2 h",
+    "fit_s": 11520
+   },
+   "maze": {
+    "solved": 98.63,
+    "sd": 1.31,
+    "published": false,
+    "params": "10.9M",
+    "flop": 80000000000000,
+    "fit": "23.2 h",
+    "fit_s": 83520
+   }
+  },
+  {
+   "name": "EqR",
+   "kind": "looped",
+   "sudoku": {
+    "solved": 99.49,
+    "sd": 0.14,
+    "published": false,
+    "params": "5.0M",
+    "flop": 211000000000000,
+    "fit": "2.0 h",
+    "fit_s": 7200
+   },
+   "maze": {
+    "solved": 93,
+    "sd": null,
+    "published": true,
+    "params": "263.8K",
+    "flop": 116000000000000,
+    "fit": "7.2 h",
+    "fit_s": 25920
+   }
+  },
+  {
+   "name": "FRM",
+   "kind": "looped",
+   "sudoku": {
+    "solved": 99.13,
+    "sd": 0.29,
+    "published": false,
+    "params": "7.0M",
+    "flop": 3910000000000,
+    "fit": "2.9 h",
+    "fit_s": 10440
+   },
+   "maze": {
+    "solved": 97.27,
+    "sd": 2.8,
+    "published": false,
+    "params": "8.0M",
+    "flop": 4700000000000,
+    "fit": "9.7 h",
+    "fit_s": 34920
+   }
+  },
+  {
+   "name": "TRMP",
+   "kind": "looped",
+   "sudoku": {
+    "solved": 99.87,
+    "sd": 0.08,
+    "published": false,
+    "params": "32.8K",
+    "flop": 4570000000000,
+    "fit": "9.0 h",
+    "fit_s": 32400
+   },
+   "maze": {
+    "solved": 99.23,
+    "sd": 0.31,
+    "published": false,
+    "params": "60.7K",
+    "flop": 18000000000000,
+    "fit": "7.6 h",
+    "fit_s": 27360
+   }
+  },
+  {
+   "name": "EBR",
+   "kind": "looped",
+   "sudoku": {
+    "solved": 99.85,
+    "sd": 0.05,
+    "published": false,
+    "params": "1.8M",
+    "flop": 337000000000,
+    "fit": "2.8 h",
+    "fit_s": 10080
+   },
+   "maze": {
+    "solved": 89.8,
+    "sd": 6.35,
+    "published": false,
+    "params": "1.8M",
+    "flop": 19300000000000,
+    "fit": "2.0 h",
+    "fit_s": 7200
+   }
+  },
+  {
+   "name": "CRAM",
+   "kind": "cram",
+   "sudoku": {
+    "solved": 100,
+    "sd": 0,
+    "published": false,
+    "params": "7.7K",
+    "flop": 2020000000,
+    "fit": "0.04 s",
+    "fit_s": 0.04
+   },
+   "maze": {
+    "solved": 100,
+    "sd": 0,
+    "published": false,
+    "params": "18",
+    "flop": 837000,
+    "fit": "0.13 s",
+    "fit_s": 0.13
+   }
+  },
+  {
+   "name": "CRAM, hand-set",
+   "kind": "hand",
+   "sudoku": {
+    "solved": 100,
+    "sd": 0,
+    "published": false,
+    "params": "1",
+    "flop": 108000000,
+    "fit": "none",
+    "fit_s": null
+   },
+   "maze": {
+    "solved": 100,
+    "sd": 0,
+    "published": false,
+    "params": "3",
+    "flop": 837000,
+    "fit": "none",
+    "fit_s": null
+   }
+  }
+ ]
+}

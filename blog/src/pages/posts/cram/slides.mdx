@@ -1,0 +1,422 @@
+---
+layout: '@bloggie/layouts/Slides.astro'
+title: Reasoning at Hyperspeed (slides)
+description: The CRAM talk. Classical energies learn to reason 1,000x faster than looped models.
+---
+
+import SiteFigure from '@/figures/cram-site/SiteFigure.astro'
+import ComputeSweep from '@/figures/compute-sweep/ComputeSweep.svelte'
+import computeSweep from './data/compute-sweep.json'
+import ResultsTable from '@/figures/results-table/ResultsTable.svelte'
+import resultsTable from './data/results-table.json'
+import MultiSolutionTable from '@/figures/multi-solution-table/MultiSolutionTable.astro'
+import multiSolution from './data/multi-solution.json'
+import LinePanels from '@/figures/line-panels/LinePanels.svelte'
+import difficulty from './data/difficulty.json'
+import dataEfficiency from './data/data-efficiency.json'
+import trainingMethods from './data/training-methods.json'
+import sudokuCouplings from './media/sudoku-couplings.svg'
+import PrefrontalLogo from './media/prefrontal-logo.svg'
+import LoopingProblems from '@/figures/looping-problems/LoopingProblems.astro'
+import LoopToDescent from '@/figures/loop-to-descent/LoopToDescent.astro'
+import EnergySlice from '@/figures/energy-slice/EnergySlice.svelte'
+import plVideo from './media/pl-training.mp4'
+import plPoster from './media/pl-training-poster.webp'
+import teaserVideo from './media/teaser-trm.mp4'
+import teaserPoster from './media/teaser-trm-poster.webp'
+import mazeCompare from './media/maze-unique-vs-hard.svg'
+import qrCram from './media/qr-cram.svg'
+import ArcTasks from '@/figures/arc-tasks/ArcTasks.svelte'
+import arcTasks from './data/arc-tasks.json'
+
+# [title titleStyle="font-size: 100px"] Compact Reasoning Associative Memory
+
+Benjamin Hoover, Hugh Blayney and James C. R. Whittington
+
+<div class="prefrontal-mark" style="position: absolute; left: 0; right: 0; bottom: 56px; display: flex; justify-content: center; color: var(--text-secondary); width: 336px; translate: 629px 0px; font-size: 47px; scale: 0.974"><PrefrontalLogo role="img" aria-label="Prefrontal" style="height: 48px; width: auto" /></div>
+
+<Notes>Classical energies learn to reason 1,000x faster than looped models. Paper: arXiv 2611.17309. Code: github.com/Prefrontal-AI/CRAM.</Notes>
+
+## [demo zoom=1 titleStyle="font-size: 66px; font-weight: 400"] Emerging Form of Reasoning: **Looping**
+
+<LoopingProblems />
+
+<Notes>A looped model applies one network, or one block of layers, many times in a row, and each pass refines the board. Three clicks show its problems. Slow to train: the gradient goes back through every pass of the loop, 16 or more of them (backpropagation through time, BPTT); the looped models we test train for 1 to 9 hours on one H200. Oversized: the block holds millions of weights, 33 thousand to 27 million in the seven looped models we test. Unstable: nothing makes the loop settle, so looped models add fixed-point training (EqR) or halting heads (HRM, TRM).</Notes>
+
+## Looping is Slow to Train
+
+<Box style="translate: 0px -288px; font-size: 46px">
+Culprit: **BackProp Through Time** (BPTT)
+</Box>
+
+<Box style="position: absolute; inset: 230px 0 auto; scale: 1.3; transform-origin: top center">
+<SiteFigure name="ebm-training" part={1} />
+</Box>
+
+<Notes>The energy of Hopfield and Tank (1985), with learned weights. 42 ms of training on one H200 for Sudoku-Extreme, 132 ms for Maze-Unique.</Notes>
+
+## Looping Looks Like Energy Descent
+
+<LoopToDescent>
+<span slot="loop">$\state{\boldsymbol{x}}^{(t+1)} = \state{\boldsymbol{x}}^{(t)} + \boldsymbol{f}_{\coupling{\boldsymbol{\theta}}}\big(\state{\boldsymbol{x}}^{(t)}\big)$</span>
+<span slot="descent">$\state{\boldsymbol{x}}^{(t+1)} = \state{\boldsymbol{x}}^{(t)} - \eta\,\nabla_{\state{\boldsymbol{x}}} E_{\coupling{\boldsymbol{\theta}}}\big(\state{\boldsymbol{x}}^{(t)}\big)$</span>
+</LoopToDescent>
+
+<Notes>The last frame of the BPTT drawing of the slide before, its update, shrinks to the left and turns gray, and an energy landscape comes in on the right, with steps that descend to the answer at the bottom of its well. Under each panel is its update: a looped model adds the output of a learned network to its state, and energy descent moves the state a step of size eta down the gradient of a learned energy. Both are a loop of one learned step; for a small enough step size, each descent step lowers the energy.</Notes>
+
+## Looping Looks Like Energy Descent
+
+<LoopToDescent still boards>
+<span slot="loop">$\state{\boldsymbol{x}}^{(t+1)} = \state{\boldsymbol{x}}^{(t)} + \boldsymbol{f}_{\coupling{\boldsymbol{\theta}}}\big(\state{\boldsymbol{x}}^{(t)}\big)$</span>
+<span slot="descent">$\state{\boldsymbol{x}}^{(t+1)} = \state{\boldsymbol{x}}^{(t)} - \eta\,\nabla_{\state{\boldsymbol{x}}} E_{\coupling{\boldsymbol{\theta}}}\big(\state{\boldsymbol{x}}^{(t)}\big)$</span>
+</LoopToDescent>
+
+<Notes>On the landscape, an unsolved Sudoku puzzle is a state of high energy, where the descent starts, and its solution is a state of low energy, where the descent stops. Training an energy makes the solutions of the training puzzles low.</Notes>
+
+## [text pinned=true titleStyle="font-size: 78px; translate: 0px 189px; color: var(--text-primary)"] Explicit energy enables <span style="color: var(--text-primary)">rapid training</span> and efficient reasoning.
+
+<Box style="font-size: 38px; color: var(--series-1); translate: 88px 196px">
+**HYPOTHESIS**
+</Box>
+
+<Box style="font-size: 158px; color: var(--series-1); translate: 93px 473px; font-weight: 700; text-align: center; width: 1415px; max-width: none" fadeIn="1">
+CRAM
+</Box>
+
+<Box style="font-size: 74px; color: var(--series-1); translate: 88px 674px; font-weight: 700; text-align: left; width: 1415px; max-width: none" fadeIn="1">
+**Compact Reasoning Associative Memory**
+</Box>
+
+<Notes>The thesis of the talk. On the next click, the name appears: we call the method Compact Reasoning Associative Memory (CRAM).</Notes>
+
+## [reasons titleStyle="font-size: 82px"] CRAM Beats Looped Models
+
+<Box style="font-size: 62px" inner="li > strong.lead { display: inline; margin: 0; font: inherit; font-weight: 700 }">
+- **>1,000× faster** training
+- **>280× fewer ops**, same accuracy
+- **No loss** in accuracy
+</Box>
+
+<Notes>42 ms of training on Sudoku-Extreme and 132 ms on Maze-Unique. 99.996% of Sudoku-Extreme and 100% of Maze-Unique test puzzles. 282x fewer FLOPs than EBR at EBR's best accuracy.</Notes>
+
+## [equation eqSize=50 pinned=true] CRAM's Energy Is a Sum of Costs
+
+<Box style="translate: 88px 203px; width: 1424px">
+$$
+E(\state{\boldsymbol{p}}) = \underbrace{\beta^{-1}\sum_i \state{\boldsymbol{p}_i}^{\top}\log\state{\boldsymbol{p}_i}}_{\text{negative entropy}} + \underbrace{\frac{1}{2}\sum_{i\neq j}\state{\boldsymbol{p}_i}^{\top}\coupling{\boldsymbol{K}_{ij}}\,\state{\boldsymbol{p}_j}}_{\text{pair costs}} + \underbrace{\sum_i \coupling{\boldsymbol{b}_i}^{\top}\state{\boldsymbol{p}_i}}_{\text{input costs}}
+$$
+</Box>
+
+<Box style="translate: 388px 483px">
+- $\state{\boldsymbol{p}_i} \in \mathbb{R}^{C}$ the belief of cell $i$
+- $\coupling{\boldsymbol{K}_{ij}} \in \mathbb{R}^{C\times C}$ learned cost of each pair of values
+- $\coupling{\boldsymbol{b}_i} \in \mathbb{R}^{C}$ learned cost of each value
+</Box>
+
+<Box style="translate: 61px 753px; width: 1479px; font-size: 62px; text-align: center" fadeIn="1">
+<span style="color: var(--series-2)">Weights</span> **memorize associations** between valid cells
+</Box>
+
+<Notes>This energy is close to one that we know already solves Sudoku: the energy of Hopfield and Tank (1985), which Hopfield set by hand for Sudoku in 2008. It has three terms. The negative entropy, with inverse temperature beta, penalizes a belief that is more confident than the costs justify; it is zero when every belief is one-hot. The pair costs are the important term: they learn how the value of each cell should relate to the value of every other cell. The input costs learn the cost of holding each value at each cell. The colors show what is learned: the parameters are orange, and the state of the puzzle, which changes during reasoning, is blue. The negative entropy makes this a mean-field free energy, the form of energy in HAMUX and the Energy Transformer. As in a Hopfield network, descent completes a partial pattern: the clues of a new puzzle.</Notes>
+
+## [equation eqSize=54 pinned=true] Train Low Energy at Correct Solutions
+
+<Box style="translate: 88px 196px; width: 1424px">
+$$
+\mathcal{J}_{\mathrm{NLL}} = \mathbb{E}_{\truth{\boldsymbol{y}}}\big[-\log P(\truth{\boldsymbol{y}})\big], \qquad P \propto e^{-E}
+$$
+</Box>
+
+<Box style="translate: 88px 327px; width: 1424px" fadeIn="1">
+$$
+\nabla_{\coupling{\boldsymbol{\theta}}}\mathcal{J}_{\mathrm{NLL}} = \mathbb{E}_{\truth{\boldsymbol{y}}}\big[\nabla_{\coupling{\boldsymbol{\theta}}} E(\truth{\boldsymbol{y}})\big] - \mathbb{E}_{\negative{\boldsymbol{p}^-}\sim P}\big[\nabla_{\coupling{\boldsymbol{\theta}}} E(\negative{\boldsymbol{p}^-})\big]
+$$
+</Box>
+
+<Box style="translate: 910px 402px; width: 414px; font-size: 50px; color: #d1453b" underline="3">
+<hr class="line" />
+</Box>
+
+<Box style="translate: 305px 460px">
+- $\truth{\boldsymbol{y}}$ **real solution**: *lower* its energy
+- $\negative{\boldsymbol{p}^-}$ **negative samples** from the model: *raise* their energy
+- $\coupling{\boldsymbol{\theta}}$ **learnable parameters**
+</Box>
+
+<Box style="font-size: 52px; text-align: center; translate: 88px 690px; width: 1424px" fadeIn="2">
+No gradient goes **through inference**
+</Box>
+
+<Box fadeIn="3" style="font-size: 72px; text-align: center; color: #d1453b; translate: 88px 764px; width: 1424px">
+But sampling is **expensive**
+</Box>
+
+<Notes>Training minimizes the negative log-likelihood (NLL) of the training solutions under the model's Boltzmann distribution, P proportional to e to the minus E (Ackley, Hinton and Sejnowski 1985; LeCun et al. 2006). Its gradient has two terms. The first lowers the energy of the real solutions. The second raises the energy of negative samples, boards drawn from the model itself, so the boards the model favors are pushed up most; when the model puts all its probability on the solutions, the two terms cancel and training stops. The samples are held fixed, so no gradient goes through inference: no backpropagation through a reasoning trajectory, unlike BPTT. On the click: drawing those samples from the model is the expensive part, because it takes a long Markov chain, and the methods that follow differ in how they avoid it. For one solution and one sample, this gradient is the gradient of E(y) minus E(p⁻) with p⁻ held fixed, the loss of Du and Mordatch (2019).</Notes>
+
+## [demo zoom=1.3 svgMax=640px pinned=true] Train Low Energy at Correct Solutions
+
+<Box style="scale: 0.891; translate: 43px 206px; width: 1145px">
+<EnergySlice client:visible clicks />
+</Box>
+
+<Box style="translate: 510px 142px; width: 211px; scale: 3.046">
+$$
+\mathcal{J}_{\mathrm{NLL}} = -\log P(\truth{\boldsymbol{y}})
+$$
+</Box>
+
+<Notes>The same objective, minus the log-probability of the real solution, in one dimension, with the model's expectation computed exactly over all 41 boards. Each dot along the bottom is one possible Sudoku board: one real solution y, and every other board a fake solution. The black curve is the energy of each board. Click to play it. The green arrow lowers the energy of the real solution. The gray arrows are the second term: they raise the energy of each board in proportion to the probability that the model gives it, so the model's favorite boards are pushed up hardest (the real board is pushed up too, by its own probability, so its net pull is down). Within about 20 steps the real solution becomes the lowest board, and its well keeps deepening.</Notes>
+
+## [equation eqSize=52 pinned=true titleStyle="font-size: 70px"] Fast Contrastive Training: Pseudolikelihood
+
+<Box style="translate: 88px 280px; width: 1424px">
+$$
+\mathcal{J}_{\mathrm{PL}} = \underbrace{E_{\coupling{\boldsymbol{\theta}}}(\truth{\boldsymbol{y}})}_{\text{lower energy on data}} + \underbrace{\frac{1}{|\mathcal{F}|}\sum_{i\in\mathcal{F}}\log\sum_{a}\exp\big[-E_{\coupling{\boldsymbol{\theta}}}(\negative{\boldsymbol{p}^-_{i\leftarrow a}})\big]}_{\text{raise energy on one-cell changes}}
+$$
+</Box>
+
+<Box style="translate: 332px 607px">
+- $\negative{\boldsymbol{p}^-_{i\leftarrow a}}$ **generated negative sample**: cell $i$ set to value $a$
+- $\mathcal{F}$ set of **free cells**
+</Box>
+
+<Notes>There are many contrastive methods; they differ in how they get the boards whose energy they raise. Pseudolikelihood (Besag, 1975) worked well for us. It replaces the model samples of the training objective with the solution changed at one cell: its gradient is the same two terms, with the model's expectation replaced by the exact probability of each value of one cell given all the others, so nothing is sampled. In Sudoku, if a free cell holds a 5 in the solution, the loss compares the energy of the solution with the energies of the eight boards where that cell holds another digit. For each cell this is a softmax cross-entropy over its values, so it needs only the costs of that cell, and no inference. On Sudoku-Extreme it reaches 99% of development puzzles after 48 ms of training. An L1 penalty sets a cost to zero where the examples show no constraint, so the energy is sparse.</Notes>
+
+## [video bg=#ffffff] Pseudolikelihood Shapes the Energy Around a Solution
+
+<video autoplay muted loop playsinline preload="auto" width="860" height="896" poster={plPoster.src} style="scale: 0.913">
+<source src={plVideo} type="video/mp4" />
+</video>
+
+<Notes>Pseudolikelihood on a real Sudoku-Extreme solution. The green arrow pulls the solution's energy down; each orange board is the solution with one cell changed, and its energy is pushed up. The well around the solution deepens as training runs. The training half of the post's first figure (the 24.8 s social video, submissions/init-social/00_fig1.mp4), 11 s, looping.</Notes>
+
+## [equation eqSize=60 pinned=true titleStyle="font-size: 74px; translate: 0px -20px"] Reasoning Minimizes This Energy
+
+<Box style="translate: 88px 178px; width: 1424px; scale: 0.982">
+$$
+\state{\boldsymbol{x}_i} \leftarrow \state{\boldsymbol{x}_i} - \eta\,\nabla_{\state{\boldsymbol{p}_i}} E(\state{\boldsymbol{p}}), \quad \state{\boldsymbol{p}_i} = \operatorname{softmax}\big(\state{\boldsymbol{x}_i} / T\big)
+$$
+</Box>
+
+<Box style="translate: 457px 309px; font-size: 44px">
+- $\state{\boldsymbol{x}_i}$ the state of cell $i$, and $\state{\boldsymbol{p}_i}$ its belief
+- $T$ temperature, $\eta$ step size
+</Box>
+
+<Box style="translate: 88px 504px; width: 1424px; font-size: 60px" fadeIn="1">
+Noisily sampled with **Focused Gibbs**
+</Box>
+
+<Box style="translate: 88px 680px; width: 1424px; --eq-size: 54px" fadeIn="1">
+$$
+\state{\boldsymbol{x}_i} \leftarrow -\sum\nolimits_{j} \coupling{\bar{\boldsymbol{K}}_{ij}}\,\state{\boldsymbol{p}_j} - \coupling{\boldsymbol{b}_i}
+$$
+</Box>
+
+<Box style="translate: 88px 812px; width: 1424px; text-align: center; color: var(--text-muted); font-size: 32px" fadeIn="1">
+Step size $\eta = 1$, **one cell at a time**
+</Box>
+
+<Box style="translate: 1237px 713px; font-size: 30px; color: var(--text-muted)" fadeIn="1">
+$\coupling{\bar{\boldsymbol{K}}_{ij}} = \tfrac{1}{2}\big(\coupling{\boldsymbol{K}_{ij}} + \coupling{\boldsymbol{K}_{ji}}^{\top}\big)$
+</Box>
+
+<Box style="translate: 88px 585px; width: 1424px; color: var(--text-secondary); font-size: 46px" fadeIn="1">
+Cells with **high local energy** change first
+</Box>
+
+<Notes>The equation is one Euler step of the descent dynamics in the paper: each cell's state moves down the gradient of the energy with respect to its belief, and the belief is the softmax of the state. The two agree up to a constant per cell, which the softmax ignores. For CRAM's energy with a step size of 1, it is the looped layer: the state becomes minus the pair and input costs. Deterministic descent like this is likely to stop in a spurious local minimum. So CRAM runs a focused Gibbs search instead (Hopfield and Tank 1985; Geman and Geman 1984), the bottom equation: each move picks a random free cell whose local energy is well above its mean on the training solutions, computes its state with the one-step update (minus the pair and input costs from the other cells' current values; K-bar is K symmetrized, which the energy's gradient gives). This is the general update with step size 1, and for one cell at a time that step is exact: with the other cells fixed, the softmax of this state at temperature T is the belief that minimizes the energy, so no step size needs tuning, and samples that cell's value from the softmax of the state at temperature T (p_i becomes the one-hot vector of the sampled value), so a move can go uphill. Sudoku-Extreme runs four chains from random boards; T falls from 0.40 to 0.31 times the mean positive cost, then restarts. A puzzle stops at the first board of any chain whose energy is at most the highest energy of a training solution, plus 0.001. Maze-Unique needs no noise: it uses zero-temperature single-cell moves.</Notes>
+
+## [demo zoom=1.2 pinned=true titleStyle="font-size: 56px"] Four Reasoning Benchmarks
+
+<Box style="translate: 47px 86px; width: 1240px">
+<SiteFigure name="puzzles-figure" steps={1} />
+</Box>
+
+<Notes>The slide starts on four unsolved puzzles. Click once: they play one at a time, with the energy of each search under them. The trained CRAM weights for each task run in the browser and lower their energy until they stop. Click a puzzle to replay it. Sudoku-Extreme, Maze-Unique, N-Queens 8x8 and graph colouring with 10 nodes. The playback is slowed: about 10x for Sudoku, about 5,000x for Maze-Unique, and more than 10,000x for N-Queens and graph colouring.</Notes>
+
+## [text titleStyle="translate: 0px -20px"] Seven Looped Baselines
+
+<Box style="font-size: 44px; margin-top: 24px; translate: 30px 0px" inner="li > strong { display: inline-block; width: 3.4em } li > span.year { margin-left: 0.4em; color: var(--text-muted) }">
+- **HRM** Hierarchical Reasoning Model <span class="year">2025</span>
+- **TRM** Tiny Recursive Model <span class="year">2025</span>
+- **GRAM** Generative Recursive Reasoning <span class="year">2026</span>
+- **EqR** Equilibrium Reasoners <span class="year">2026</span>
+- **FRM** Flow Reasoning Models <span class="year">2026</span>
+- **TRMP** Tiny Recursive Message Passing <span class="year">2026</span>
+- **EBR** Energy-Based Reasoners <span class="year">2026</span>
+</Box>
+
+<Box style="font-size: 36px; color: var(--text-secondary); translate: 30px 0px">
+Each **retrained** with its authors' code and recipe
+</Box>
+
+<Notes>HRM and TRM made looped reasoning popular; the five 2026 models are variants of them. EqR trains its loop to converge to attractors and adds restarts, GRAM samples trajectories, FRM treats the loop as a flow, TRMP selects the best of 64 rollouts, and EBR treats its recurrent reasoner as an energy-based model. Each baseline was retrained with its authors' code and recipe on one H200, and scored with its published inference setting. In the results that follow, TRMP is the most accurate looped model, and EBR is the comparison for compute.</Notes>
+
+## [demo zoom=1.6] More Accurate, 1000× Faster to Train
+
+<div class="wrap cram-slide" style="scale: 1.151; translate: 37px 11px"><figure class="cram-fig"><ResultsTable client:load data={resultsTable} task="both" /></figure></div>
+
+<Notes>Test sets: 412,786 Sudoku-Extreme puzzles and 1,000 Maze-Unique mazes. Solved: mean and SD over three training runs. Params: nonzero parameters; on Maze-Unique, CRAM has 18 and the hand-set energy 3. A dagger marks a published accuracy, shown where our reproduction scored lower. The hand-set row has weights set by hand from the rules. CRAM's fit time is the median of seven complete fits.</Notes>
+
+
+## [video bg=#000000] CRAM Trains 215,000× Faster Than TRM
+
+<video autoplay playsinline preload="auto" width="1920" height="1080" poster={teaserPoster.src} data-start="0.4">
+<source src={teaserVideo} type="video/mp4" />
+</video>
+
+<Notes>The teaser from the paper's thread, with its soundtrack (16.5 s; it starts past its 0.4 s title frame and holds its last frame). A CRAM model trains in 42 ms; in the time TRM trains one model (2 h 32 min on one H200), CRAM trains 215,056. The clock runs at real time for the first second, then speeds up. The browser may start it muted if the page has not been clicked yet.</Notes>
+
+## [demo zoom=1.45] N-Queens and Graph Colouring: Seconds, Not Hours
+
+<div class="wrap cram-slide" style="scale: 1.184; translate: 0px 50px"><figure class="cram-fig"><MultiSolutionTable data={multiSolution} /></figure></div>
+
+<Notes>These tasks have many valid answers for each input, so the sampling models have two rows. N = 1 keeps one sample. N = 20 keeps the best of 20: the majority vote for GRAM, the lowest-energy sample for EBR and CRAM. HRM and TRM are deterministic, so they have one row. Solved: test inputs whose kept answer is valid. Conflicts: edges whose two vertices have the same colour, summed over the test graphs; lower is better. Cov@20: the share of each input's solutions that the 20 samples find, so it measures diversity. Bold: the best learned value of each column. CRAM is best or within a few points of the best on every column, against EBR, the strongest looped model here, with about 10,000 times fewer parameters, and it trains in seconds instead of hours. A dagger marks a published accuracy, shown where our reproduction scored lower. Test sets are GRAM's; mean over three training runs (paper, Table 2).</Notes>
+
+## [demo zoom=1.35] Same Accuracy With 282× Fewer Operations
+
+<div class="wrap cram-slide"><figure class="cram-fig"><ComputeSweep client:load data={computeSweep} /></figure></div>
+
+<Notes>Three clicks: the looped models sweep in along the lower axis, then CRAM draws in far to the left, then the top 2% lifts into the upper panel and the arrow draws from EBR to CRAM. Each curve is one method's most accurate setting at each compute budget, on 10,000 Sudoku-Extreme test puzzles, as the mean of three training runs. The upper panel zooms into the top 2%. The arrow runs from EBR, the nearest looped model, at its best accuracy, to the cheapest CRAM setting that matches it: 282x fewer flop. Against EqR the ratio is 128,000x. The counts include the whole search, every chain.</Notes>
+
+## [demo zoom=1.25 pinned=true titleStyle="font-size: 60px"] Energy Enables Adaptable Compute
+
+<div class="wrap cram-slide" style="translate: 45px 96px; width: 1190px"><figure class="cram-fig"><LinePanels client:load data={difficulty} emphasis={0} label="Sudoku-Extreme FLOPs per puzzle and accuracy, by difficulty rating" /></figure></div>
+
+<Notes>The 10,000 Sudoku-Extreme test puzzles binned by the dataset's difficulty rating. CRAM's median compute grows 22x from the easiest bin to the hardest, and its accuracy stays at 100%. FRM spends the same compute on every puzzle, and its accuracy falls on hard puzzles. EBR has a stopping rule, but its compute barely changes.</Notes>
+
+## [table size=40] CRAM Never Stops at a Wrong Answer
+
+<Box style="scale: 1.11">
+<PostTable id="tbl-halting" />
+</Box>
+
+<Notes>Wrong stops: the share of the puzzles a rule stopped on where the board was incorrect. HRM, TRM, EqR and TRMP learn a halting head; EBR stops when its energy gradient is small, which does not work on Maze-Unique. CRAM's misses are budget exhaustions, never wrong answers.</Notes>
+
+## [demo zoom=1.2] Local Training Is Fastest
+
+<div class="wrap cram-slide"><figure class="cram-fig"><LinePanels client:load data={trainingMethods} label="Sudoku-Extreme development accuracy against training time for five training methods" ylabel="Dev Puzzles Solved (%)" xlabel="Training Time on One H200" note="512 Sudoku-Extreme dev puzzles. Line: mean of 20 runs. Shading: 25th–75th percentile (thin where runs agree). Dot: mean first reaches 99%." /></figure></div>
+
+<Notes>The same energy, five training methods, 20 runs each. Time to 99% of development puzzles: pseudolikelihood 48 ms, minimum probability flow 0.21 s, one-step BPTT 4.4 s, contrastive divergence 33 s. Full BPTT through all 10 descent steps, the way looped models train, reaches only 27% after 245 s.</Notes>
+
+## [demo zoom=1.2] CRAM has Data Efficient Training
+
+<div class="wrap cram-slide"><figure class="cram-fig"><LinePanels client:load data={dataEfficiency} label="Sudoku-Extreme test accuracy against the number of unique training puzzles" ylabel="Test Puzzles Solved (%)" xlabel="Unique Training Puzzles (+99 augmentations each)" note="10,000 Sudoku-Extreme test puzzles. Line: median of 6 training runs per method. Small dots: single runs." /></figure></div>
+
+<Notes>Each training puzzle comes with 99 symmetric variants. CRAM solves 98.9% of 10,000 test puzzles after 30 unique puzzles; EBR needs 700 to reach 98%. TRM does best below 10 puzzles but improves much more slowly.</Notes>
+
+## Hand-Set Weights Solve Every Benchmark
+
+<Box style="font-size: 48px">
+- Sudoku-Extreme: **1** weight
+- Maze-Unique: **3** weights
+- N-Queens: **2** weights
+- Graph colouring: **1** weight
+</Box>
+
+<Box style="font-size: 44px; color: var(--text-secondary)">
+A high score shows only that a model learned **a few pairwise rules**
+</Box>
+
+<Notes>The same CRAM energy, with its weights set by hand from the rules of each task instead of trained, and run with the same search. It solves every test puzzle of all four benchmarks, and on Sudoku it uses up to 19 times fewer FLOPs than the learned energy. The count is of unique nonzero weight values. So these benchmarks test whether a model can find a few pairwise rules between answer cells, which says little about whether looped reasoning scales. Harder tasks need quantities that the model must compute from the board, which the next slide shows.</Notes>
+
+## [demo zoom=1.2] Weights Learn Rules of Puzzle
+
+<div class="wrap cram-slide"><figure class="cram-fig paper-fig"><img src={sudokuCouplings.src} width={sudokuCouplings.width} height={sudokuCouplings.height} alt="Left: the learned Sudoku costs between one cell and every other cell, nonzero only between equal digits in the same row, column or box. Right: the 3 by 3 window of Maze-Unique weights." /></figure></div>
+
+<Notes>Sudoku: in every training run, CRAM puts a positive cost on two equal digits in exactly the 810 cell pairs that share a row, column or box, and zero elsewhere. Maze-Unique: an on cell costs +1.24, and each side neighbour that is on lowers it by 1.00, so a dead end (one neighbour) switches off. That is dead-end filling, which solves every maze without loops.</Notes>
+
+# What's Next?
+
+## [text pinned=true] Maze-Hard Has Loops
+
+<Box style="translate: 88px 210px; width: 820px">
+<img src={mazeCompare.src} width={mazeCompare.width} height={mazeCompare.height} style="width: 820px; height: auto" alt="A Maze-Unique maze, with one path from S to G, beside a Maze-Hard maze, which has loops and is labeled with one shortest path" />
+</Box>
+
+<Box style="translate: 973px 289px; width: 560px; font-size: 44px">
+- Maze-Unique: **one unique path**
+
+- Maze-Hard: **many paths**
+
+  - We need the shortest that obeys preferences
+</Box>
+
+<Notes>Maze-Hard (from the HRM paper): 1,000 training and 1,000 test mazes of 30 by 30 cells, each cell a wall, open, the start S or the goal G. The label is one shortest path from S to G (when there are several, the one breadth-first search finds with the neighbour order down, left, right, up). Unlike Maze-Unique, the mazes have loops. On Maze-Unique the learned energy fills dead ends from the all-open board until only the path is left. On Maze-Hard, dead-end filling leaves every loop in place, and which side of a loop to take depends on the distances to G, which no fixed local window contains. A local pairwise energy over the answers alone solves none of 100 development mazes. The mazes shown: Maze-Unique test maze 0 and Maze-Hard test maze 51, each with its labeled path in green.</Notes>
+
+## [equation eqSize=48] Add a Layer of Hidden Neurons
+
+<Box style="font-size: 38px; color: var(--text-secondary); text-align: center; margin-top: 24px">
+**1.** Hidden neurons settle, one per open cell
+</Box>
+
+$$
+E_z(\state{\boldsymbol{z}}) = \sum\nolimits_i \Big[\tfrac{\coupling{m}}{2}\,\state{z_i}^2 - \tfrac{1}{2}\sum\nolimits_{j \in \mathcal{N}(i)} \state{z_i}\,\state{z_j}\Big] - \state{z_{\mathrm{G}}}
+$$
+
+<Box style="font-size: 38px; color: var(--text-secondary); text-align: center">
+**2.** Answers relax, linked through the settled $\state{\boldsymbol{z}}^\star$
+</Box>
+
+$$
+\state{\boldsymbol{x}_i} \leftarrow -\sum\nolimits_j \big(\coupling{\bar{\boldsymbol{K}}_{ij}} - \coupling{L_{ij}}(\state{\boldsymbol{z}}^\star)\operatorname{diag}(0,1)\big)\,\state{\boldsymbol{p}_j} - \coupling{\boldsymbol{b}_i}
+$$
+
+<Box style="font-size: 42px; text-align: center">
+**+11 learned parameters**: 29 in all
+</Box>
+
+<Box style="font-size: 26px; color: var(--text-muted); text-align: center">
+$\coupling{L_{ij}} = \coupling{\kappa}_{j-i}\,\alpha_{ij} + \coupling{\kappa}_{i-j}\,\alpha_{ji}$, with $\alpha_{ij}$ a softmax over the neighbours $j$ of $\log \state{z_j}^\star$ plus a learned preference for each direction; the 11 are five $\coupling{\kappa}$, five preferences and $\coupling{m}$
+</Box>
+
+<Notes>A maze is solved with two relaxations, one after the other. First the hidden layer settles: each open cell has one linear neuron, and its energy has a mass term (one learned number, m, greater than 4), a reward for neighbouring outputs that are both large, and a unit input at the goal G. It is strictly convex, so it has one minimum, and each update replaces a neuron's output by the sum of its neighbours' outputs (plus 1 at G) divided by m; it settles in about as many updates as the longest distance to G. The settled field falls off with distance from G. Second, the answers relax with the Maze-Unique update, plus links: each cell attends over itself and its four neighbours with weights proportional to e^beta times z*, and the links lower the cost of two linked cells being on together (the on-on entry). With kappa = 0 it is the Maze-Unique model. 11 learned parameters are added to Maze-Unique's 18: five link strengths kappa, five direction preferences beta, and the mass m. Pseudolikelihood fits the answer weights, an adjoint solver fits the hidden ones, without differentiating through either relaxation; less than 30 seconds of training.</Notes>
+
+## [demo zoom=1.1] One Hidden Layer Solves Maze-Hard
+
+<Box style="translate: 0px -16px">
+<SiteFigure name="maze-hard-figure" />
+</Box>
+
+<Notes>Maze-Hard (from HRM) has mazes with loops, and its answer is the shortest path. No local window of the maze shows a cell's distance to the goal, so pair costs between visible cells cannot solve it. One layer of hidden neurons can compute that distance: CRAM with a hidden layer solves 99.9% of the 1,000 test mazes with 29 parameters, against 88% to 89% for the best looped models and neural cellular automata. Learning such hidden quantities in general, without knowing the task's design, is open. Press Play. Phase 1 relaxes the hidden neurons, phase 2 the visible cells.</Notes>
+
+## [text pinned=true titleStyle="font-size: 66px"] Learning Latent Variables is an Open Problem
+
+<Box style="translate: 280px 770px; width: 1039px; font-size: 50px; text-align: center">
+ARC: **new hidden rule** for every task
+</Box>
+
+<Box style="translate: 91px 145px; width: 1421px; font-size: 42px">
+General reasoning needs to learn meaningful latents
+</Box>
+
+<Box style="translate: 230px 240px; width: 1140px; scale: 1.011; max-width: none" inner="figure p.arc-rule { font-size: 28px; line-height: 1.3; margin-top: 14px; color: var(--text-secondary) }">
+<ArcTasks tasks={[arcTasks.tasks[0], arcTasks.tasks[3], arcTasks.tasks[1]]} pairs={1} />
+</Box>
+
+<Notes>For Maze-Hard we designed the hidden layer: we knew the answer depends on the distance to the goal, so we gave the model a layer that computes it. Scaling energies to general reasoning, such as ARC (the Abstraction and Reasoning Corpus), needs the hidden quantities themselves to be learned from data, without knowing the task's design. On the right, three ARC tasks, one example each and the test: copy the input into each of its coloured cells; every coloured cell falls to the bottom; red grows yellow corners and blue an orange cross. Each needs its own hidden rule, inferred from a few examples. This is the open problem, and the next step for this line of work.</Notes>
+
+## [text pinned=true] Energies Learn to Reason, 1,000× Faster
+
+<Box style="translate: 88px 180px; width: 560px">
+<img src={plPoster.src} width={plPoster.width} height={plPoster.height} style="width: 560px; height: auto" alt="Training CRAM: the energy of a Sudoku solution is pulled down and the energies of the solution with one cell changed are pushed up" />
+</Box>
+
+<Box style="translate: 739px 273px; width: 923px; font-size: 36px">
+- **>1,000× faster** training than looped models
+- **282× fewer operations** at the same accuracy
+- **Never stops** at a wrong answer
+- **Rules you can read** from the weights
+- ⚠️Sudoku and Maze benchmarks are **too easy**⚠️
+</Box>
+
+<Box style="translate: 1227px 687px; width: 170px; scale: 0.847">
+<img src={qrCram.src} width="170" height="170" style="width: 170px; height: 170px" alt="QR code for bhoov.com/research/cram" />
+</Box>
+
+<Box style="translate: 1179px 852px; width: 300px; text-align: left; font-size: 24px; color: var(--text-secondary)">
+bhoov.com/research/cram
+</Box>
+
+<Notes>The claims, from the abstract: CRAM solves 99.996% of Sudoku-Extreme and 100% of Maze-Unique test puzzles after 42 ms and 132 ms of training on one GPU, at least 1,000x faster than the looped models; it matches the looped models at their best accuracy with at least 282x fewer inference FLOPs; its energy threshold never stops at an incorrect board; and its learned costs are the rules of the puzzle. Two takeaways: energies are a promising direction for learning to reason from data, and Sudoku and Maze, solved with at most 3 hand-set parameters, are too easy to test whether looped reasoning scales. The QR code opens bhoov.com/research/cram, with the paper (arXiv 2611.17309), the code (github.com/Prefrontal-AI/CRAM) and this post.</Notes>

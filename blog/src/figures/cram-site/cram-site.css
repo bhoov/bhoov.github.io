@@ -1,0 +1,149 @@
+/* The CRAM post's figures from prefrontal.ai, in the site's figure card and palette (its assets/posts/cram/cram.css and
+   assets/posts/figures.css), set on the figures themselves so that they look the same here as there. The site is light
+   only, so the cards keep their light palette when this blog is dark. Widths come from Bloggie's .figure-wide and
+   .figure-wider. The Svelte figures of the post (the results table, the compute chart) sit in the same card. */
+
+.wrap :is(.cram-fig, .cram-explainer) {
+  --ink: #1f1d1a;
+  --muted: #6e675d;
+  --line: #e7dfd2;
+  --tint: #f5f5f5;
+  --accent: #b8432a;
+  --axis: #d9cfbf;
+  --fig-sans: var(--sans);
+  /* Bloggie's tokens, which the Svelte figures read */
+  --surface-1: #ffffff;
+  --text-primary: #1f1d1a;
+  --text-secondary: #48433c;
+  --text-muted: #6e675d;
+  --grid: #e7dfd2;
+  --rule: #e7dfd2;
+  --series-1: #2f6fb0;
+  color-scheme: light;
+}
+
+/* A figure: a white card, the caption inside at its foot */
+.wrap .cram-fig {
+  box-sizing: border-box;
+  margin-top: 2em;
+  margin-bottom: 2em;
+  padding: 22px 26px 24px;
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  background: #ffffff;
+  font: 400 18px/1.65 var(--fig-sans);
+  color: var(--ink);
+  letter-spacing: normal;
+}
+/* On a slide the figure fills the stage, so it needs no frame. */
+.slide .wrap .cram-fig, .slide .wrap .cram-fig img { border: 0; }
+@media (width <= 640px) {
+  .wrap .cram-fig { padding: 18px; }
+  /* Bloggie's wide figures keep 1.5rem of page on each side; on a phone the card uses the whole column */
+  .wrap > .cram-fig:is(.figure-wide, .figure-wider) { width: calc(100vw - 1.5rem); margin-left: calc((100% - (100vw - 1.5rem)) / 2); }
+}
+.wrap .cram-fig > figcaption { max-width: none; margin: 16px 0 0; padding: 0; font-size: 14px; line-height: 1.5; color: var(--muted); text-align: left; }
+.wrap .cram-fig > figcaption p { margin: 0; }
+.wrap .cram-fig > figcaption strong { color: var(--ink); font-weight: 500; }
+.wrap .cram-fig[id^="fig-"] figcaption::before { color: var(--ink); font-weight: 500; }
+.wrap .cram-fig :is(svg, canvas, table) { max-width: 100%; }
+
+/* The charts' text */
+.cram-fig svg text.tick-label { font-family: var(--fig-sans); font-size: 10px; font-variant-numeric: tabular-nums; }
+.cram-fig svg text:is(.axis-label, .mark-label) { font-family: var(--fig-sans); font-size: 11px; }
+.cram-fig svg text.mark-label { font-weight: 600; }
+.cram-fig .viz details { margin-top: .7rem; color: var(--text-secondary); font-size: .8rem; }
+.cram-fig .viz summary { cursor: pointer; }
+.wrap :where(.cram-fig) :is(table, th, td) { font-family: inherit; letter-spacing: normal; color: inherit; border-color: var(--rule); }
+.wrap :where(.cram-fig) button { letter-spacing: normal; }
+
+/* The Svelte figures in a card: the card is their frame */
+.wrap .cram-fig > .viz,
+.wrap .cram-fig > astro-island > .viz { margin: 0; padding: 0; border: 0; background: none; box-shadow: none; }
+
+/* The compute chart's eight methods: CRAM in the site blue, the looped models in the site's other hues */
+.wrap .cram-fig .cs-fig.cs-fig.cs-fig { --cs-CRAM: #2f6fb0; --cs-HRM: #e89a3c; --cs-TRM: #27764a; --cs-GRAM: #6bb071;
+  --cs-EqR: #8f3a22; --cs-FRM: #c9779b; --cs-TRMP: #5c4a9e; --cs-EBR: #e8604c; }
+.wrap .cram-fig .cs-tip { border-radius: 10px; border-color: var(--line); box-shadow: 0 6px 24px rgba(60, 40, 20, .12); }
+.wrap .cram-fig :is(.replay, .rt-switch button) { border-color: var(--axis); }
+
+/* The word "shuffle" in a figure's caption, once the figure's script has made it a button */
+.wrap .cram-fig figcaption button.cram-cap-shuffle { display: inline-flex; align-items: center; gap: 4px; vertical-align: baseline; margin: 0 1px; padding: 0 8px 0 6px;
+  border: 1px solid var(--axis); border-radius: 999px; background: #fff; color: var(--ink); font: inherit; line-height: 1.45; letter-spacing: normal; cursor: pointer; }
+.wrap .cram-fig figcaption button.cram-cap-shuffle:hover { border-color: var(--ink); }
+.wrap .cram-fig figcaption button.cram-cap-shuffle:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.wrap .cram-fig figcaption button.cram-cap-shuffle svg { width: 13px; height: 13px; flex: none; }
+
+/* The link buttons (CramLinks.astro), then the post's cover picture (prefrontal.ai's assets/img/cover/cram), then the lede, as on
+   prefrontal.ai/news/cram. The buttons take the sizes of the site's blog button row (assets/site.css, .dm-article .dm-a-btns) and
+   its colors (assets/posts/figures.css); in dark mode, the page's colors. */
+.wrap > .cram-links { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 1.75rem; }
+.cram-links .pill { display: inline-flex; align-items: center; gap: 7px; height: 36px; padding: 0 15px; border: 1px solid color-mix(in srgb, var(--text-primary) 20%, transparent); border-radius: 9999px;
+  background: var(--surface-1); color: var(--text-primary); font: 450 14px/1 var(--sans); letter-spacing: .012em; text-decoration: none; white-space: nowrap; }
+.cram-links .pill.solid { background: var(--text-primary); border-color: var(--text-primary); color: var(--surface-1); }
+.cram-links .pill:hover { background: color-mix(in srgb, var(--text-primary) 6%, var(--surface-1)); }
+.cram-links .pill.solid:hover { background: color-mix(in srgb, var(--text-primary) 80%, var(--surface-1)); }
+.cram-links .pill:focus-visible { outline: 2px solid var(--text-primary); outline-offset: 2px; }
+.cram-links .pill svg { width: 15px; height: 15px; flex: none; }
+.cram-links .pill-short { display: none; }
+@media (width <= 700px) {
+  .cram-links .pill-long { display: none; }
+  .cram-links .pill-short { display: inline; }
+  .wrap > .cram-links { flex-wrap: nowrap; gap: 6px; }
+  .cram-links .pill { height: 34px; padding: 0 11px; gap: 5px; font-size: 13.5px; }
+}
+.wrap > .cram-hero { margin-top: 0; margin-bottom: 1.75rem; }
+.wrap > .cram-hero img { display: block; width: 100%; height: auto; border-radius: 16px; }
+
+/* "Compact Reasoning Associative Memory", where the post names the method: a link to the paper, in the weight the site gives the term */
+.wrap dfn { font-style: normal; font-weight: 500; }
+
+/* On a slide (SiteFigure medium="slide", or a Svelte figure that the deck puts in <div class="wrap cram-slide">): the card
+   fills the demo area, also inside a styled <Box> (a <div class="slide-box">, bloggie/lib/slide-headings.js), where the post
+   column's .wrap width and padding would otherwise shrink it, and a dropdown shows its contents without its summary, which the slide's title replaces */
+.slide .demo > .wrap.cram-slide,
+.slide .demo > .slide-box > .wrap.cram-slide { max-width: none; margin: 0; padding: 0; }
+.slide .wrap.cram-slide > :is(.cram-fig, .cram-explainer) { margin: 0; }
+.slide .wrap.cram-slide > .cram-explainer > summary { display: none; }
+/* A dropdown's one panel on a slide (SiteFigure part=1 or 2): its drawing alone, centered, as large as the stage allows */
+.slide .wrap.cram-slide[data-part="1"] .ex-rows > li:nth-child(2),
+.slide .wrap.cram-slide[data-part="2"] .ex-rows > li:nth-child(1) { display: none; }
+.slide .wrap.cram-slide[data-part] .cram-explainer { background: none; }
+.slide .wrap.cram-slide[data-part] .ex-rows { padding: 0; }
+.slide .wrap.cram-slide[data-part] .ex-rows > li { display: block; padding: 0; border: 0; }
+.slide .wrap.cram-slide[data-part] .ex-text { display: none; }
+.slide .wrap.cram-slide[data-part] .cram-explainer :is(.ex-loop, .ex-visual) { max-width: 600px; }
+.slide .wrap.cram-slide[data-part] .ex-visual .ex-loop { max-width: none; }
+.slide .wrap.cram-slide[data-part] .ex-stages li { font-size: 24px; }
+/* A landscape canvas draws its labels at a fixed pixel size, so a larger canvas would only make them relatively smaller:
+   draw it at the post's size and scale the drawing, labels and all; the margin keeps the space the scaled canvas takes */
+.slide .wrap.cram-slide[data-part] .cram-explainer :is(.ex-well, .ex-shape) { width: 300px; max-width: none; transform: scale(2.4); transform-origin: top center; margin-bottom: calc(300px * 170 / 248 * 1.4); }
+/* The engine draws a colored underline under a slide's .key (a legend key in text); the compute chart's legend keys
+   draw their own line */
+.slide .cs-legend .key { padding-bottom: 0; border-bottom: 0; }
+/* The puzzles figure on a slide (SiteFigure steps={1} or {2}; puzzles-figure.js): the deck's clicks play it, so it has no
+   Play bar, shuffle buttons or Maze-Hard link; the names are large enough for the room; the energy plot keeps its place
+   and shows only on the last click, when the puzzles play one at a time */
+.slide .wrap .cram-fig :is(.pz-bar, .pz-shuffle, a.pz-more) { display: none; }
+.slide .cram-fig .pz-name { padding: 0; font-size: 26px; font-weight: 600; line-height: 36px; }
+.slide .cram-fig .pz-note { font-size: 15px; }
+.slide .cram-fig .pz-plot { transition: opacity .3s ease; }
+.slide .cram-fig .pz-fig:not([data-pz-turns]) .pz-plot { opacity: 0; }
+/* Maze-Hard on a slide: a narrower maze, so that the square maze fits the stage's height at a readable zoom */
+.slide .cram-fig .mh-body { grid-template-columns: minmax(0, 36fr) minmax(0, 64fr); }
+
+/* On a slide: faint Play and Reset buttons beside a dropdown's drawing (ebm-explainer.js), clearer under the pointer */
+.cram-slide :is(.ex-visual, .ex-row) { position: relative; }
+.cram-slide .ex-replay { position: absolute; top: 0; right: -52px; display: flex; flex-direction: column; gap: 8px; opacity: 0.35; transition: opacity 0.2s ease; }
+.cram-slide .ex-replay:hover, .cram-slide .ex-replay:focus-within { opacity: 1; }
+.cram-slide .ex-replay button { display: grid; place-items: center; width: 34px; height: 34px; padding: 0; font: 15px/1 var(--fig-sans); color: var(--ink); background: #fff; border: 1px solid var(--axis); border-radius: 999px; cursor: pointer; }
+.cram-slide .ex-replay button:hover { border-color: var(--ink); }
+
+/* On a slide: the puzzles figure's Shuffle button, faint in the figure's top right corner, clearer under the pointer (puzzles-figure.js) */
+.slide .cram-fig .pz-fig { position: relative; }
+.slide .cram-fig .pz-shuffle-all { position: absolute; z-index: 2; top: -44px; right: 0; opacity: 0.45; transition: opacity 0.2s ease; background: #fff; }
+.slide .cram-fig .pz-shuffle-all:hover, .slide .cram-fig .pz-shuffle-all:focus-visible { opacity: 1; }
+.cram-fig .pz-shuffle-all { flex: none; display: inline-flex; align-items: center; gap: 6px; font: 500 13px/1 var(--fig-sans); color: var(--ink); background: none; border: 1px solid var(--axis); border-radius: 999px; padding: 6px 13px 6px 10px; cursor: pointer; }
+.cram-fig .pz-shuffle-all:hover { border-color: var(--ink); }
+.cram-fig .pz-shuffle-all svg { width: 15px; height: 15px; }
+.cram-fig .pz-shuffle-all:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }

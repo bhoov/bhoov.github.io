@@ -1,0 +1,59 @@
+/* The CRAM post's first figure (#fig-overview, speed-figure.html, drawn and run by speed-figure.js): the paper's
+   Figure 1 for the web. A Play button at the top left; under it two halves side by side, each a heading over one
+   canvas (a schematic energy landscape over Sudoku boards). Every class is prefixed sp-, since the site styles plain
+   class names inside an article body. Colours are the site's figure variables (assets/posts/figures.css,
+   assets/posts/cram/cram.css): --ink, --axis, --series-1.
+   The colours of the drawing, which speed-figure.js reads from here: green for a solution, orange for a negative
+   sample (as in the paper's figure; a red is harsh, and harder to tell from the green with red-green colour
+   blindness), blue for the search (the site's --series-1). The green is the site's green (--lsa), a little lighter.
+   Contrast on white: green 4.6, the orange of text 4.8, blue 5.2; the orange of arrows, points and frames 3.0. */
+.cram-fig .sp-fig { --sp-green: #2e8559; --sp-orange: #e07b00; --sp-orange-text: #ad5d00; --sp-blue: var(--series-1, #2f6fb0);
+  font: 400 14px/1.4 var(--fig-sans); color: var(--ink); }
+
+/* Play (Stop during a play, Replay after one), where a reader sees it first */
+.cram-fig .sp-bar { display: flex; margin-bottom: 8px; }
+.cram-fig .sp-play { flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 6px; font: 500 13px/1 var(--fig-sans); color: var(--ink); background: none; border: 1px solid var(--axis); border-radius: 999px; padding: 7px 12px 7px 10px; cursor: pointer; }
+.cram-fig .sp-fig[data-sp-state="idle"] .sp-play { visibility: hidden; } /* until the script runs: no control that does nothing */
+.cram-fig .sp-play:hover { border-color: var(--ink); }
+.cram-fig .sp-play:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.cram-fig .sp-icon { width: 10px; height: 10px; fill: currentColor; }
+.cram-fig .sp-icon-stop, .cram-fig .sp-fig[data-sp-state="playing"] .sp-icon-play { display: none; }
+.cram-fig .sp-fig[data-sp-state="playing"] .sp-icon-stop { display: block; }
+/* the name of the playing half, for a screen reader only */
+.cram-fig .sp-status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* The two halves. Each is a sub-grid of two rows (heading, canvas), so the canvases line up when one heading wraps */
+.cram-fig .sp-panels { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: auto auto; column-gap: 24px; }
+.cram-fig .sp-panel { display: grid; grid-row: span 2; grid-template-rows: subgrid; min-width: 0; transition: opacity .35s ease; }
+/* the half that is not playing: lighter, and still legible (speed-figure.js also names the playing half in .sp-status) */
+.cram-fig .sp-panel[data-sp-dim] { opacity: .6; }
+
+/* The heading of a half: one size, in the site's ink, the number bold */
+.cram-fig .sp-title { font-size: clamp(18px, 2.5vw, 25px); line-height: 1.2; font-weight: 400; letter-spacing: -0.01em; color: var(--ink); }
+.cram-fig .sp-num { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+/* The drawing of a half: a box of the shape of the script's wide composition (461 x 383, the WIDE and NARROW of
+   speed-figure.js). It holds the still, an image of the script's drawing, which shows without JavaScript; the script
+   draws on the canvas over it, in the same box, and then removes the still */
+.cram-fig .sp-draw { position: relative; width: 100%; aspect-ratio: 461 / 383; margin-top: 2px; }
+.cram-fig .sp-still, .cram-fig .sp-still img { display: block; width: 100%; height: 100%; }
+.cram-fig .sp-canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+.cram-fig .sp-canvas[hidden] { display: none; }
+/* up to 900 px of viewport: the narrow composition (271 x 265), with larger boards and labels for its width */
+@media (width <= 900px) { .cram-fig .sp-draw { aspect-ratio: 271 / 265; } }
+
+@media (width <= 640px) {
+  /* at a phone's width the boards of two halves side by side are too small to read: the halves stack, training first.
+     To keep the figure to one screen, Play is a round button without its word, at the left of the first heading */
+  .cram-fig .sp-fig { position: relative; }
+  .cram-fig .sp-bar { position: absolute; top: 0; left: 0; margin: 0; }
+  .cram-fig .sp-play { width: 28px; height: 28px; padding: 0 0 0 1px; }
+  .cram-fig .sp-play-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .cram-fig .sp-panels { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; row-gap: 8px; }
+  .cram-fig .sp-panel { display: block; }
+  .cram-fig .sp-title { font-size: 17px; line-height: 28px; }
+  .cram-fig .sp-panel-train .sp-title { padding-left: 37px; }
+  .cram-fig .sp-draw { max-width: 380px; margin-inline: auto; } /* on a wide phone or a small tablet: not larger than this */
+}
+@media (prefers-reduced-motion: reduce) {
+  .cram-fig .sp-panel { transition: none; }
+}

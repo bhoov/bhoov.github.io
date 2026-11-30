@@ -1,0 +1,909 @@
+/* Slide deck (layouts/slides.html, js/slides.js). A 1600×900 stage, scaled to the window by
+   the script. Colors and figure styles come from style.css, so figures look as they do in the
+   post. Lengths inside the stage are px: they scale with the stage. */
+
+.slides-body {
+  overflow: hidden;
+  height: 100vh;
+  background: var(--page);
+}
+
+.deck-viewport {
+  position: fixed;
+  inset: 0 0 36px 0;
+}
+
+.deck {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 1600px;
+  height: 900px;
+  transform-origin: center;
+  background: var(--surface-1);
+  box-shadow: 0 0 0 1px var(--rule);
+}
+
+/* Each slide's number, faint, in the bottom right corner of the stage, counted by CSS so it follows any change to the
+   deck. A skipped slide (data-skip) is not counted and shows no number, so the numbers run on as the audience sees the
+   slides; the title slide counts as 1 and shows none. */
+.deck {
+  counter-reset: slide;
+}
+
+.slide:not([data-skip]) {
+  counter-increment: slide;
+}
+
+.slide::after {
+  content: counter(slide);
+  position: absolute;
+  right: 36px;
+  bottom: 22px;
+  font: 500 22px/1 var(--sans);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-muted);
+  opacity: 0.7;
+  pointer-events: none;
+}
+
+.slide.title-slide::after,
+.slide[data-skip]::after {
+  content: none;
+}
+
+.slide {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  padding: 64px 88px 56px;
+  /* A slide replaces the one before at once, so an object at the same place on both slides stays
+     still; a deck or slide with a transition animates the change (lib/slides.js). */
+  opacity: 0;
+  visibility: hidden;
+  font-family: var(--serif);
+  font-size: 48px;
+  line-height: 1.3;
+  color: var(--text-primary);
+  /* Each slide stacks its own blocks, so a block's z-index (the slide editor's layer order) stays
+     within its slide and above the slide's background. */
+  isolation: isolate;
+}
+
+.slide.active {
+  opacity: 1;
+  visibility: visible;
+}
+
+/* Type scale for the back of the room (see .agents/skills/bloggie-slides). */
+.slide h1,
+.slide h2 {
+  margin: 0;
+  font-family: var(--sans);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.08;
+}
+
+.slide h1 {
+  font-size: 96px;
+}
+
+.slide h2 {
+  font-size: 72px;
+}
+
+/* A small line over a title that names the part of the talk (Slide's `eyebrow`), set close to the title. */
+.slide .slide-eyebrow {
+  margin-bottom: -20px;
+  font: 700 36px/1 var(--sans);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--series-1);
+}
+
+.slide p,
+.slide ul {
+  margin: 0;
+}
+
+.slide b {
+  font-weight: 700;
+}
+
+/* Title and divider slides. */
+.slide.title-slide,
+.slide.divider {
+  justify-content: center;
+}
+
+.slide.divider {
+  align-items: center;
+  text-align: center;
+  background: var(--page);
+}
+
+.slide.title-slide .byline,
+.slide.title-slide > p {
+  font: 40px var(--sans);
+  color: var(--text-secondary);
+}
+
+/* Bold draws the eye: a key phrase in primary ink, even inside secondary-colored text. */
+.slide strong {
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+/* Bold keeps a color given to its text: words colored with <span style="color: …">, or a block
+   whose style sets a color (the slide editor writes both). `^=color` and `; color` leave out
+   background-color. */
+.slide :is([style^="color"], [style*="; color"], [style*=";color"]) strong {
+  color: inherit;
+}
+
+/* The body under a slide's title (<Slide> wraps its Markdown in .slide-body). It fills the space
+   below the title and centers its content there, a little above the middle. */
+.slide .slide-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 40px;
+  padding-bottom: 48px;
+}
+
+/* Text slides: a title and a short list, or one statement paragraph. */
+.slide.text .slide-body > ul {
+  padding-left: 1em;
+  display: flex;
+  flex-direction: column;
+  gap: 30px;
+  font-size: 50px;
+  line-height: 1.3;
+}
+
+.slide.text li::marker {
+  color: var(--text-muted);
+}
+
+.slide.text .slide-body > p {
+  max-width: 1320px;
+  font-size: 56px;
+  line-height: 1.32;
+  color: var(--text-secondary);
+}
+
+/* Reasons: each item's **main idea** over its description, with a clear size step. */
+.slide.reasons .slide-body > ul {
+  list-style: none;
+  padding: 0;
+  gap: 44px;
+  font-size: 40px;
+  line-height: 1.3;
+  color: var(--text-secondary);
+}
+
+/* A line under a phrase in a series color, as a legend key: <span class="key series-1">…</span>;
+   add "dashed" for a dashed line. Matches the keys a demo draws beside its panel titles. */
+.slide .key {
+  padding-bottom: 6px;
+  border-bottom: 6px solid;
+}
+.slide .key.series-1 { border-color: var(--series-1); }
+.slide .key.series-2 { border-color: var(--series-2); }
+.slide .key.dashed { border-bottom-style: dashed; }
+.slide.reasons li > .lead:has(.key) { margin-bottom: 26px; }
+
+/* [reasons cols=2]: the items side by side, in the order a demo shows them (left to right). */
+.slide.reasons.cols .slide-body > ul {
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  gap: 44px 72px;
+}
+
+.slide.reasons li > .lead {
+  display: block;
+  margin-bottom: 6px;
+  font: 700 58px/1.15 var(--sans);
+}
+
+/* Equation slides: the equation is the focus; the legend ties each symbol to its meaning. */
+.slide.equation .slide-body {
+  gap: 56px;
+}
+
+.slide.equation .slide-body > .katex-display,
+.slide.equation .slide-body > p > .katex-display {
+  margin: 0;
+  /* site.css hides the display's vertical overflow, so a flex item this tall could shrink and clip
+     the equation's last row; it keeps its height, and a crowded slide overflows visibly instead. */
+  flex-shrink: 0;
+  font-size: var(--eq-size, 58px);
+  text-align: center;
+}
+
+/* A lead line between an equation slide's title and its equation: the name of the method in large
+   type, with a phrase that says what it does. */
+.slide.equation .slide-body > .eq-lead {
+  margin: 16px 0 0;
+  font-size: 52px;
+  line-height: 1.25;
+  text-align: center;
+  color: var(--text-secondary);
+}
+
+.slide.equation .slide-body > ul {
+  /* A block centered under the equation, its lines left-aligned, so the two read as one unit. */
+  align-self: center;
+  max-width: 1360px;
+  list-style: none;
+  padding: 0;
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  column-gap: 24px;
+  row-gap: 20px;
+  font-size: 40px;
+  line-height: 1.3;
+  color: var(--text-secondary);
+}
+
+/* A legend item that starts with the $symbol$ it explains: the symbols stand in one column, as wide as the widest of
+   the list, and the descriptions (lib/slide-headings.js wraps them in .sym-desc) in a second beside it. Slide.astro tags
+   the leading math `sym`. An item that starts with words is a plain line across both columns. */
+.slide.equation .slide-body > ul > li {
+  grid-column: 1 / -1;
+}
+
+.slide.equation .slide-body > ul > li:has(> .sym) {
+  display: grid;
+  grid-template-columns: subgrid;
+  align-items: baseline;
+}
+
+.slide.equation .slide-body > ul li > .sym {
+  color: var(--text-primary);
+}
+
+/* Demo slides: the figure fills the stage under an optional one-line header. */
+.slide.demo-slide {
+  padding: 40px 56px 28px;
+  gap: 20px;
+}
+
+.slide .demo-header {
+  font-size: 56px;
+}
+
+.slide .demo {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  zoom: var(--demo-zoom, 1.6);
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+/* A deck shows no scrollbars: an area that can scroll (a demo, a figure inside it) still scrolls with the wheel or a
+   swipe, but draws no bar on the stage. check-slides.mjs still reports a slide whose content overflows. */
+.slide,
+.slide * {
+  scrollbar-width: none;
+}
+
+.slide::-webkit-scrollbar,
+.slide ::-webkit-scrollbar {
+  display: none;
+}
+
+.slide .demo > *,
+.slide .demo figure,
+.slide .demo .figure-wide {
+  margin: 0;
+  max-width: none;
+  width: 100%;
+}
+
+.slide .demo .viz {
+  margin: 0;
+}
+
+.slide .demo figcaption {
+  display: none;
+}
+
+.slide .demo .viz-plot svg {
+  width: auto;
+  max-width: 100%;
+  max-height: var(--svg-max, 400px);
+  margin-inline: auto;
+}
+
+.slide .demo video {
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+  margin-inline: auto;
+  border-radius: 6px;
+}
+
+/* A table from the post (## [table] Title, then <PostTable id="tbl-…" />): the post's own table at room size.
+   In a num-table the numbers are right-aligned; a baseline row is grey, as in the post. */
+.slide.table-slide .slide-body { display: flex; justify-content: center; align-items: flex-start; }
+.slide.table-slide .num-table, .slide.table-slide figure { margin: 0 auto; max-width: none; width: fit-content; }
+.slide.table-slide table { width: auto; border-collapse: collapse; font-size: var(--table-size, 34px); line-height: 1.12; }
+/* The table is the slide's statement, so its headline is smaller than a slide title. */
+.slide.table-slide h2 { font-size: 56px; margin-bottom: 0.25em; }
+/* A results table is dense: 30px, and the first column wraps, so that the whole table fits one slide. */
+.slide.table-slide td, .slide.table-slide th { white-space: nowrap; }
+/* [table size=…]: a short table at room size. Its headers take the body's size and its code is at least 36px, so that no line is
+   below 36px, and a
+   long last cell wraps rather than leave the stage. */
+.slide.table-slide[style*='--table-size'] th { font-size: 1em; }
+.slide.table-slide[style*='--table-size'] code { font-size: max(0.85em, 36px); }
+.slide.table-slide[style*='--table-size'] td:last-child { white-space: normal; }
+.slide.table-slide td:first-child { white-space: normal; min-width: 8em; max-width: 13em; } /* at 34px, a five-column table fits the slide with its first column wrapped */
+.slide.table-slide th, .slide.table-slide td { padding: 0.16em 0.45em; border-bottom: 1px solid var(--grid); text-align: left; vertical-align: bottom; }
+.slide.table-slide th { font-family: var(--sans); font-size: 0.8em; font-weight: 700; color: var(--text-secondary); }
+.slide.table-slide .num-table th:not(:first-child), .slide.table-slide .num-table td:not(:first-child) { text-align: right; white-space: nowrap; }
+.slide.table-slide tr:has(.baseline) { color: var(--text-muted); }
+/* A table of text (figure.text-table in the post): every column wraps, and the cells of a row align at the top. */
+.slide.table-slide .text-table th, .slide.table-slide .text-table td { white-space: normal; vertical-align: top; }
+.slide.table-slide .text-table td:not(:first-child) { max-width: 15em; }
+
+/* A title whose text was deleted keeps its line, so the slide does not move when it is filled again
+   (Slide.astro; the slide editor shows the empty box). */
+.slide :is(h1, h2)[data-empty] {
+  min-height: 1lh;
+}
+
+/* Builds, used rarely: a step appears when shown. */
+.slide .step {
+  opacity: 0;
+  transition: opacity 200ms ease;
+}
+
+.slide .step.shown {
+  opacity: 1;
+}
+
+/* Numbered animations (a Box's fadeIn, fadeOut and underline; lib/slides.js): a block fades in or out on its click, and
+   an underline draws itself from the left under the parts its math marks with \htmlClass{underline-part}{…}, in
+   --underline-color (the text's color by default). */
+.slide [data-fade-in],
+.slide [data-fade-out] {
+  transition: opacity 250ms ease;
+}
+
+.slide .step-hidden {
+  opacity: 0;
+}
+
+/* A slide as it comes on screen takes its steps' state with no transition (lib/slides.js applyInstantly). */
+.slide.steps-instant,
+.slide.steps-instant * {
+  transition: none !important;
+}
+
+.slide [data-underline] .underline-part,
+.slide [data-underline]:not(:has(.underline-part)) {
+  background: linear-gradient(var(--underline-color, currentColor), var(--underline-color, currentColor)) no-repeat left bottom / 0% var(--underline-width, 0.08em);
+  transition: background-size 450ms ease;
+}
+
+/* A line on a slide, <hr class="line" />, such as an underline under part of an equation. It stands out of the flow,
+   where its translate puts it from the slide's top left corner (as on a pinned slide), so adding one moves nothing else.
+   In the slide editor: drag it, set its length with a side handle, its weight with the text size (it is 0.1em thick) and
+   its color with the color menu. underline="k" on its Box draws it from the left at click k. */
+.slide hr.line {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 400px;
+  height: 0.1em;
+  margin: 0;
+  border: 0;
+  font-size: 50px;
+  color: var(--text-primary);
+  background: currentColor;
+  --underline-width: 100%;
+}
+
+/* A part of an equation: the line sits under the equation's descenders and brackets. */
+.slide [data-underline] .underline-part {
+  padding-bottom: 0.14em;
+}
+
+.slide [data-underline] .underline-part.step-marked,
+.slide [data-underline].step-marked {
+  background-size: 100% var(--underline-width, 0.08em);
+}
+
+/* Chrome outside the stage. */
+.deck-nav {
+  position: fixed;
+  right: 14px;
+  bottom: 4px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font: 13px var(--sans);
+  color: var(--text-muted);
+  opacity: 0.8; /* visible enough to find Present, quiet enough not to distract */
+  transition: opacity 150ms;
+}
+
+.deck-nav:hover,
+.deck-nav:focus-within {
+  opacity: 1;
+}
+
+.deck-nav button,
+.deck-nav .deck-exit {
+  font: inherit;
+  min-width: 28px;
+  height: 26px;
+  color: var(--text-primary);
+  background: transparent;
+  border: 1px solid var(--axis);
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+.deck-count {
+  min-width: 4.5em;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.deck-progress {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  background: var(--grid);
+}
+
+.deck-progress > div {
+  height: 100%;
+  width: 0;
+  background: var(--series-1);
+  transition: width 260ms ease;
+}
+
+.deck-notes {
+  position: fixed;
+  left: 14px;
+  bottom: 40px;
+  max-width: min(46rem, 60vw);
+  max-height: 40vh;
+  overflow: auto;
+  padding: 12px 16px;
+  font: 15px/1.5 var(--sans);
+  color: var(--text-primary);
+  background: var(--surface-1);
+  border: 1px solid var(--axis);
+  border-radius: 8px;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.12);
+}
+
+.slide aside.notes {
+  display: none;
+}
+
+/* Presenter view: stage on the left, notes on the right. */
+.presenter-mode .deck-viewport {
+  right: 34vw;
+}
+
+.presenter-panel {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 36px;
+  width: 34vw;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 20px 24px;
+  overflow: auto;
+  border-left: 1px solid var(--rule);
+  font: 17px/1.55 var(--sans);
+}
+
+.presenter-clock {
+  font-size: 40px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.presenter-next {
+  color: var(--text-secondary);
+}
+
+/* Print or save as PDF: one slide per page, every build shown. */
+@media print {
+  @page {
+    size: 1600px 900px;
+    margin: 0;
+  }
+
+  .slides-body {
+    overflow: visible;
+    height: auto;
+  }
+
+  .deck-viewport,
+  .deck {
+    position: static;
+    transform: none !important;
+    width: 1600px;
+    height: auto;
+    box-shadow: none;
+  }
+
+  .slide,
+  .slide.before {
+    position: relative;
+    height: 900px;
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    transition: none;
+    break-after: page;
+  }
+
+  .slide .step,
+  .slide .step-hidden {
+    opacity: 1;
+    transform: none;
+  }
+
+  .slide[data-skip] {
+    display: none;
+  }
+
+  .slide [data-underline] .underline-part,
+  .slide [data-underline]:not(:has(.underline-part)) {
+    background-size: 100% var(--underline-width, 0.08em);
+  }
+
+  .deck-nav,
+  .deck-progress,
+  .deck-notes,
+  .presenter-panel {
+    display: none;
+  }
+
+}
+
+
+/* Dividers: at most two lines, so the stage margin is small and the phrase is large. */
+.slide.divider {
+  padding: 40px 48px;
+}
+
+.slide.divider h1 {
+  font-size: var(--divider-size, 112px);
+  line-height: 1.05;
+}
+
+/* A divider's subtitle: one line under the phrase that says what the phrase means. */
+.slide.divider > p {
+  max-width: 1300px;
+  margin: 40px 0 0;
+  font-size: 48px;
+  line-height: 1.3;
+  color: var(--text-secondary);
+}
+
+/* A video slide is the video, full bleed, on the video's own background color, so slide and
+   video read as one image. #101826 is the FRM video's background. */
+.slide.video-slide {
+  padding: 0;
+  align-items: center;
+  justify-content: center;
+  background: var(--video-bg, #101826);
+}
+
+/* An embed slide is a live web page (components/Embed.astro) the full width of the stage. A 24px band at the bottom
+   stays the deck's: the page takes every pointer and key event over it, so the pointer in the band shows the nav in
+   full screen, and a click in the band gives the keys back to the deck. */
+.slide.embed-slide {
+  padding: 0 0 24px;
+  gap: 0;
+  background: var(--video-bg, #fff);
+}
+
+.slide.embed-slide > iframe.embed {
+  display: block;
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+  border: 0;
+  border-radius: 0;
+  background: #fff;
+}
+
+/* A cropped page fills the stage's height at its own aspect ratio, centered. */
+.slide.embed-slide .embed-crop {
+  height: 100%;
+  width: auto;
+  max-width: 100%;
+  align-self: center;
+  border: 0;
+  border-radius: 0;
+}
+
+/* A YouTube player (components/YouTube.astro) fills the 16:9 stage; the slide's background is black, as is YouTube's. */
+.slide.video-slide iframe.youtube {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  border-radius: 0;
+}
+
+.slide.video-slide video {
+  display: block;
+  height: 100%;
+  width: auto;
+  max-width: 100%;
+}
+
+/* Problem slides: a picture of the task, with text anchors tied to it by <Mark> color and glyph. */
+.slide.problem .slide-body {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  justify-content: stretch;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  align-items: center;
+  gap: 56px;
+  padding-bottom: 0;
+}
+
+.slide.problem .slide-body > ul {
+  list-style: none;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+  font-size: 48px;
+  line-height: 1.25;
+}
+
+.slide.problem .slide-body > ul li {
+  position: relative;
+  padding-left: 80px;
+}
+
+.slide.problem .mark {
+  position: absolute;
+  left: 0;
+  top: -4px;
+  font: 700 56px var(--sans);
+}
+
+.slide.problem .mark-svg svg {
+  display: block;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3;
+  stroke-linejoin: round;
+}
+
+.slide.divider h1 {
+  max-width: none;
+}
+
+/* A slide-only description over a demo's empty region (a figure may leave
+   space under its readouts empty on a slide). It sits inside the figure's scrolling area, so
+   it scrolls with the figure; that area is scaled by --demo-zoom, so its sizes are divided by the
+   zoom to stay in stage pixels. --note-top (the slide's noteTop) counts from the top of the area. */
+.slide .demo {
+  position: relative;
+}
+
+.slide .demo-note p {
+  margin: 0;
+}
+
+/* An equation in a demo note, such as a readout under a chart. */
+.slide .demo-note .katex-display {
+  margin: 0.4em 0 0;
+  padding: 0;
+  font-size: 1.2em;
+  text-align: left;
+}
+
+.slide .demo-note .katex-display > .katex {
+  text-align: left;
+}
+
+.slide .demo > .demo-note {
+  position: absolute;
+  left: calc(804px / var(--demo-zoom, 1.6));
+  top: calc(var(--note-top, 440px) / var(--demo-zoom, 1.6));
+  width: calc(640px / var(--demo-zoom, 1.6));
+  margin: 0;
+  font-size: calc(40px / var(--demo-zoom, 1.6));
+  line-height: 1.3;
+  color: var(--text-secondary);
+  pointer-events: none;
+}
+
+/* style.css caps headings at the post's text column (--content-width). On a slide a heading
+   with nothing beside it uses the full stage width. */
+.slide h1,
+.slide h2 {
+  max-width: none;
+}
+
+/* The exit link reads as one of the nav buttons. */
+.deck-nav .deck-exit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+}
+
+/* Text buttons in the nav (Speaker view, Present); Present is the primary action. */
+.deck-nav .deck-text {
+  padding: 0 10px;
+}
+
+.deck-nav .deck-present {
+  color: var(--surface-1);
+  background: var(--series-1);
+  border-color: var(--series-1);
+  font-weight: 600;
+}
+
+.presenter-mode .deck-present,
+.presenter-mode .deck-exit,
+.presenter-mode [data-deck="presenter"] {
+  display: none;
+}
+
+.presenter-head {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.presenter-head span {
+  font-size: 14px;
+  color: var(--text-muted);
+}
+
+/* Presenting (full screen): the stage fills the screen; the cursor shows while the mouse moves,
+   and the nav only while the mouse is at the bottom of the screen (bloggie/lib/slides.js). */
+.is-fullscreen .deck-viewport {
+  inset: 0;
+}
+
+.is-fullscreen .deck-nav {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.is-fullscreen.chrome-visible .deck-nav {
+  opacity: 0.9;
+  pointer-events: auto;
+}
+
+.is-fullscreen:not(.pointer-visible) {
+  cursor: none;
+}
+
+/* Code on a slide: an example sits beside what it explains, sized for the back of the room.
+   Shiki (Astro's highlighter) writes the colors inline. */
+.slide pre.astro-code {
+  margin: 0;
+  padding: 30px 40px;
+  border-radius: 14px;
+  font: 36px/1.35 var(--mono);
+  overflow: hidden;
+  align-self: flex-start;
+  max-width: 100%;
+}
+
+.slide pre.astro-code code {
+  font: inherit;
+}
+
+/* A short block is set larger, so it does not sit small on the stage: up to 3 lines at 56px, up to 6 at
+   44px, longer blocks at 36px. Shiki writes one .line element per line. */
+.slide pre.astro-code:not(:has(.line:nth-child(7))) {
+  padding: 36px 48px;
+  font-size: 44px;
+}
+
+.slide pre.astro-code:not(:has(.line:nth-child(4))) {
+  padding: 40px 56px;
+  font-size: 56px;
+}
+
+.slide :not(pre) > code {
+  font-family: var(--mono);
+  font-size: 0.85em;
+}
+
+/* A quoted line, such as a prompt to type. */
+.slide .slide-body > blockquote {
+  margin: 0;
+  padding-left: 36px;
+  border-left: 6px solid var(--series-1);
+  font-size: 52px;
+  line-height: 1.3;
+  color: var(--text-primary);
+}
+
+.slide .slide-body > blockquote p {
+  margin: 0;
+}
+
+/* A pinned slide (pinned=true in its heading's tag; the slide editor pins a slide when it first changes the size of a
+   block there, or adds or removes one): the blocks do not flow. Each stands at the slide's top left corner, and its
+   translate moves it to its place, so a change to one block moves no other. The body and a demo's figure area cover the
+   slide and let the pointer through to the blocks under them. The title stays where the slide puts it, which no block
+   changes now; so do an eyebrow and a title slide's byline, which are not blocks. */
+.slide[data-pinned] > :not(h1, h2, .slide-eyebrow, .byline),
+.slide[data-pinned] > :is(.slide-body, .demo) > * {
+  position: absolute;
+  left: 0;
+  top: 0;
+  margin: 0;
+}
+
+.slide[data-pinned] > :is(.slide-body, .demo) {
+  inset: 0;
+  padding: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.slide[data-pinned] > :is(.slide-body, .demo) > * {
+  pointer-events: auto;
+}
+
+/* Print, after the slide kinds above, whose rules these change. A still (components/Still.astro) takes the place of
+   its animation at the size of that animation's area: the figure area of a demo slide, the stage of a video or embed
+   slide. A YouTube player or an embedded page with no still is a box with its title and link (lib/print.js). */
+@media print {
+  .slide .demo {
+    overflow: hidden;
+  }
+
+  .slide .demo > .still,
+  .slide.video-slide > .still,
+  .slide.embed-slide > .still {
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    object-fit: contain;
+    border: 0;
+    border-radius: 0;
+  }
+
+  .slide.embed-slide {
+    padding: 0;
+  }
+
+  .slide > .print-placeholder {
+    flex: 1;
+    align-self: stretch;
+    aspect-ratio: auto;
+    border: 0;
+    border-radius: 0;
+    font-size: 36px;
+  }
+
+  .slide > .print-placeholder strong {
+    font-size: 56px;
+  }
+}

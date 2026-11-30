@@ -1,0 +1,315 @@
+{
+  "hrm2025": {
+    "type": "paper",
+    "title": "Hierarchical Reasoning Model",
+    "authors": [
+      "Guan Wang",
+      "Jin Li",
+      "Yuhao Sun",
+      "Xing Chen",
+      "Changling Liu",
+      "Yue Wu",
+      "Meng Lu",
+      "Sen Song",
+      "Yasin Abbasi Yadkori"
+    ],
+    "year": 2025,
+    "venue": "arXiv:2506.21734",
+    "url": "https://arxiv.org/abs/2506.21734"
+  },
+  "trm2025": {
+    "type": "paper",
+    "title": "Less is More: Recursive Reasoning with Tiny Networks",
+    "authors": [
+      "Alexia Jolicoeur-Martineau"
+    ],
+    "year": 2025,
+    "venue": "arXiv:2510.04871",
+    "url": "https://arxiv.org/abs/2510.04871"
+  },
+  "frm2026": {
+    "type": "paper",
+    "title": "Flow Reasoning Models: Turning Flows Into Efficient Recurrent Reasoners",
+    "authors": [
+      "Alec Helbling",
+      "Andrey Bryutkin",
+      "Mauro Martino",
+      "Duen Horng Chau",
+      "Nima Dehmamy",
+      "Hendrik Strobelt"
+    ],
+    "year": 2026,
+    "venue": "arXiv:2606.29150",
+    "url": "https://arxiv.org/abs/2606.29150"
+  },
+  "eqr2026": {
+    "type": "paper",
+    "title": "Equilibrium Reasoners: Learning Attractors Enables Scalable Reasoning",
+    "authors": [
+      "Benhao Huang",
+      "Zhengyang Geng",
+      "Zico Kolter"
+    ],
+    "year": 2026,
+    "venue": "arXiv:2605.21488",
+    "url": "https://arxiv.org/abs/2605.21488"
+  },
+  "hopfield-tank1985": {
+    "type": "paper",
+    "title": "“Neural” computation of decisions in optimization problems",
+    "authors": [
+      "John J. Hopfield",
+      "David W. Tank"
+    ],
+    "year": 1985,
+    "venue": "Biological Cybernetics 52, 141–152",
+    "url": "https://doi.org/10.1007/BF00339943"
+  },
+  "hopfield1982": {
+    "type": "paper",
+    "title": "Neural networks and physical systems with emergent collective computational abilities",
+    "authors": [
+      "John J. Hopfield"
+    ],
+    "year": 1982,
+    "venue": "PNAS 79 (8), 2554–2558",
+    "url": "https://doi.org/10.1073/pnas.79.8.2554"
+  },
+  "gladstone2025": {
+    "type": "paper",
+    "title": "Energy-Based Transformers are Scalable Learners and Thinkers",
+    "authors": [
+      "Alexi Gladstone",
+      "Ganesh Nanduru",
+      "Md Mofijul Islam",
+      "Peixuan Han",
+      "Hyeonjeong Ha",
+      "Aman Chadha",
+      "Yilun Du",
+      "Heng Ji",
+      "Jundong Li",
+      "Tariq Iqbal"
+    ],
+    "year": 2025,
+    "venue": "ICLR 2026; arXiv:2507.02092",
+    "url": "https://arxiv.org/abs/2507.02092"
+  },
+  "trmp2026": {
+    "type": "paper",
+    "title": "Tiny Recursive Message Passing",
+    "authors": [
+      "Tommaso Salvatori",
+      "Matteo Forasassi",
+      "Alexis Toumi",
+      "Giovanni de Felice"
+    ],
+    "year": 2026,
+    "venue": "arXiv:2610.18649",
+    "url": "https://arxiv.org/abs/2610.18649"
+  },
+  "ebr2026": {
+    "type": "paper",
+    "title": "Energy-Based Reasoners: Your Recurrent Reasoner Should Be an Energy-Based Model",
+    "authors": [
+      "William Xingxu Chen",
+      "Alexi Gladstone",
+      "Zeyu Michael Li",
+      "Heng Ji",
+      "Yilun Du"
+    ],
+    "year": 2026,
+    "venue": "arXiv:2611.08977",
+    "url": "https://arxiv.org/abs/2611.08977"
+  },
+  "gram2026": {
+    "type": "paper",
+    "title": "Generative Recursive Reasoning",
+    "authors": [
+      "Junyeob Baek",
+      "Mingyu Jo",
+      "Minsu Kim",
+      "Mengye Ren",
+      "Yoshua Bengio",
+      "Sungjin Ahn"
+    ],
+    "year": 2026,
+    "venue": "arXiv:2605.19376",
+    "url": "https://arxiv.org/abs/2605.19376"
+  },
+  "irem2022": {
+    "type": "paper",
+    "title": "Learning Iterative Reasoning through Energy Minimization",
+    "authors": [
+      "Yilun Du",
+      "Shuang Li",
+      "Joshua B. Tenenbaum",
+      "Igor Mordatch"
+    ],
+    "year": 2022,
+    "venue": "ICML 2022",
+    "url": "https://proceedings.mlr.press/v162/du22d.html"
+  },
+  "ired2024": {
+    "type": "paper",
+    "title": "Learning Iterative Reasoning through Energy Diffusion",
+    "authors": [
+      "Yilun Du",
+      "Jiayuan Mao",
+      "Joshua B. Tenenbaum"
+    ],
+    "year": 2024,
+    "venue": "ICML 2024",
+    "url": "https://proceedings.mlr.press/v235/du24f.html"
+  },
+  "hopfield-sudoku2008": {
+    "type": "paper",
+    "title": "Searching for Memories, Sudoku, Implicit Check Bits, and the Iterative Use of Not-Always-Correct Rapid Neural Computation",
+    "authors": [
+      "John J. Hopfield"
+    ],
+    "year": 2008,
+    "venue": "Neural Computation 20 (5), 1119–1164",
+    "url": "https://doi.org/10.1162/neco.2008.09-06-345"
+  },
+  "besag1975": {
+    "type": "paper",
+    "title": "Statistical Analysis of Non-Lattice Data",
+    "authors": [
+      "Julian Besag"
+    ],
+    "year": 1975,
+    "venue": "The Statistician 24 (3), 179–195",
+    "url": "https://doi.org/10.2307/2987782"
+  },
+  "chollet2019": {
+    "type": "paper",
+    "title": "On the Measure of Intelligence",
+    "authors": [
+      "François Chollet"
+    ],
+    "year": 2019,
+    "venue": "arXiv:1911.01547",
+    "url": "https://arxiv.org/abs/1911.01547"
+  },
+  "boltzmann1985": {
+    "type": "paper",
+    "title": "A learning algorithm for Boltzmann machines",
+    "authors": [
+      "David H. Ackley",
+      "Geoffrey E. Hinton",
+      "Terrence J. Sejnowski"
+    ],
+    "year": 1985,
+    "venue": "Cognitive Science 9(1)",
+    "url": "https://doi.org/10.1207/s15516709cog0901_7"
+  },
+  "hinton2002": {
+    "type": "paper",
+    "title": "Training Products of Experts by Minimizing Contrastive Divergence",
+    "authors": [
+      "Geoffrey E. Hinton"
+    ],
+    "year": 2002,
+    "venue": "Neural Computation 14 (8), 1771–1800",
+    "url": "https://doi.org/10.1162/089976602760128018"
+  },
+  "sohl-dickstein2011": {
+    "type": "paper",
+    "title": "Minimum Probability Flow Learning",
+    "authors": [
+      "Jascha Sohl-Dickstein",
+      "Peter Battaglino",
+      "Michael R. DeWeese"
+    ],
+    "year": 2011,
+    "venue": "ICML 2011",
+    "url": "https://arxiv.org/abs/0906.4779"
+  },
+  "graves2016": {
+    "type": "paper",
+    "title": "Adaptive Computation Time for Recurrent Neural Networks",
+    "authors": [
+      "Alex Graves"
+    ],
+    "year": 2016,
+    "venue": "arXiv:1603.08983",
+    "url": "https://arxiv.org/abs/1603.08983"
+  },
+  "pullen-mazes": {
+    "type": "artifact",
+    "title": "Think Labyrinth: Maze Algorithms",
+    "authors": [
+      "Walter D. Pullen"
+    ],
+    "year": 2026,
+    "venue": "astrolog.org",
+    "url": "https://www.astrolog.org/labyrnth/algrithm.htm"
+  },
+  "bellman1958": {
+    "type": "paper",
+    "title": "On a Routing Problem",
+    "authors": [
+      "Richard Bellman"
+    ],
+    "year": 1958,
+    "venue": "Quarterly of Applied Mathematics 16 (1), 87–90",
+    "url": "https://doi.org/10.1090/qam/102435"
+  },
+  "fprm2026": {
+    "type": "paper",
+    "title": "Fixed-Point Reasoners: Stable and Adaptive Deep Looped Transformers",
+    "authors": [
+      "Sajad Movahedi",
+      "Vera Milovanović",
+      "Shlomo Libo Feigin",
+      "Alexander Theus",
+      "Thomas Hofmann",
+      "Valentina Boeva",
+      "T. Konstantin Rusch",
+      "Antonio Orvieto"
+    ],
+    "year": 2026,
+    "venue": "arXiv:2606.18206",
+    "url": "https://arxiv.org/abs/2606.18206"
+  },
+  "etcheverry2026": {
+    "type": "paper",
+    "title": "Reasoning with Neural Cellular Automata",
+    "authors": [
+      "Mayalen Etcheverry",
+      "Pietro Miotti",
+      "Aidan Sirbu",
+      "Konstantin Schürholt",
+      "Mariia Drozdova",
+      "Arna Ghosh",
+      "Blaise Agüera y Arcas",
+      "James Manyika",
+      "Blake Richards",
+      "Eyvind Niklasson"
+    ],
+    "year": 2026,
+    "venue": "arXiv:2609.36126",
+    "url": "https://arxiv.org/abs/2609.36126"
+  },
+  "team2025hidden": {
+    "type": "artifact",
+    "title": "The Hidden Drivers of HRM's Performance on ARC-AGI",
+    "authors": [
+      "ARC Prize Team"
+    ],
+    "year": 2025,
+    "venue": "ARC Prize blog",
+    "url": "https://arcprize.org/blog/hrm-analysis"
+  },
+  "ren2026your": {
+    "type": "paper",
+    "title": "Are Your Reasoning Models Reasoning or Guessing? A Mechanistic Analysis of Hierarchical Reasoning Models",
+    "authors": [
+      "Zirui Ren",
+      "Ziming Liu"
+    ],
+    "year": 2026,
+    "venue": "arXiv:2601.10679",
+    "url": "https://arxiv.org/abs/2601.10679"
+  }
+}

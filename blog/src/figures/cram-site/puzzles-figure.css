@@ -1,0 +1,120 @@
+/* The CRAM post's puzzles figure (#fig-puzzles, puzzles-figure.html, run by puzzles-figure.js): four puzzle panels in
+   a row and one energy plot under them. Every class is prefixed pz-, since the site styles plain class names inside an
+   article body. Colours: the site's figure variables (--ink, --muted, --line, --axis, --accent, --series-1) and the
+   four below, which puzzles-figure.js reads for its canvases. Green and blue are those of the post's other figures
+   (green: right or solved; blue: the search's current guesses), the green a medium shade; orange marks a rule conflict
+   (not red: it must read apart from green for a red-green colour-blind reader). The three vertex colours of graph
+   colouring are content, not states: purple, yellow and pink, each also drawn with its number. */
+.cram-fig .pz-fig { --pz-green: #3c9a5f; --pz-blue: var(--series-1, #2f6fb0); --pz-orange: #e8873a; --pz-square: #f1ece4;
+  --pz-c1: #6a58b0; --pz-c2: #e9c45a; --pz-c3: #d98fb4;
+  font: 400 14px/1.4 var(--fig-sans); color: var(--ink); }
+
+/* Play, and the line that says what plays (a polite live region) */
+.cram-fig .pz-bar { display: flex; align-items: center; gap: 12px; min-height: 32px; margin: 0 0 12px; }
+.cram-fig .pz-play { flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 6px; font: 500 13px/1 var(--fig-sans); color: var(--ink); background: none; border: 1px solid var(--axis); border-radius: 999px; padding: 7px 13px 7px 11px; cursor: pointer; }
+.cram-fig .pz-play:hover { border-color: var(--ink); }
+.cram-fig .pz-icon { width: 10px; height: 10px; fill: var(--accent); }
+/* Play turns into Stop while the four puzzles play in turn (data-pz-sequence); a single puzzle stops when another starts */
+.cram-fig .pz-icon-stop, .cram-fig .pz-fig[data-pz-sequence] .pz-icon-play { display: none; }
+.cram-fig .pz-fig[data-pz-sequence] .pz-icon-stop { display: block; }
+.cram-fig .pz-status { min-width: 0; margin: 0; font-size: 13px; line-height: 1.35; color: var(--muted); }
+.cram-fig .pz-status b { font-weight: 600; color: var(--ink); }
+
+/* The four panels. A panel: its shuffle button at the top left corner, then one button that holds the name, the
+   drawing and a note (it plays the puzzle) */
+.cram-fig .pz-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; }
+.cram-fig .pz-panel { position: relative; min-width: 0; transition: opacity .3s ease, filter .3s ease; }
+.cram-fig .pz-panel[data-pz-dim] { opacity: .6; } /* as Figure 1: faint, colours kept (author, 2026-11-13) */
+.cram-fig .pz-hit { display: block; box-sizing: border-box; width: 100%; margin: 0; padding: 0 0 2px; border: 0; background: none; font: inherit; color: inherit; text-align: center; border-radius: 10px; }
+.cram-fig .pz-live .pz-hit { cursor: pointer; }
+.cram-fig .pz-name { display: block; padding: 0 26px; font-size: 14px; font-weight: 500; line-height: 26px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cram-fig .pz-draw { margin-top: 4px; }
+.cram-fig .pz-canvas { display: block; width: 100%; aspect-ratio: 1; }
+.cram-fig .pz-note { display: block; min-height: 2.7em; margin-top: 6px; font-size: 12.5px; line-height: 1.35; color: var(--muted); font-variant-numeric: tabular-nums; }
+.cram-fig .pz-note b { font-weight: 600; }
+.cram-fig .pz-note .pz-ok { color: var(--pz-green); }
+.cram-fig .pz-note .pz-fail { color: var(--pz-orange); }
+/* the shuffle button: a light icon nudging the panel's top left corner */
+.cram-fig .pz-shuffle { position: absolute; z-index: 1; top: 0; left: 0; width: 26px; height: 26px; padding: 4px; border: 0; border-radius: 50%; background: none; color: var(--muted); opacity: .75; cursor: pointer; }
+.cram-fig .pz-shuffle svg { display: block; width: 18px; height: 18px; }
+.cram-fig .pz-shuffle:hover { opacity: 1; color: var(--ink); background: var(--pz-square); }
+.cram-fig :is(.pz-play, .pz-shuffle, .pz-hit):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* The link to the Maze-Hard figure, under the plot on the left: a small outlined badge, muted (darker on hover) */
+.wrap .cram-fig a.pz-more { display: block; width: fit-content; margin: 10px 0 0; padding: 3px 10px 4px; border: 1px solid var(--axis); border-radius: 999px;
+  font: 400 12px/1.3 var(--fig-sans); color: var(--muted); text-decoration: none; background: none; }
+.wrap .cram-fig a.pz-more:hover { color: var(--ink); border-color: var(--ink); }
+.cram-fig .pz-more:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+
+/* The shared energy plot under the panels; puzzles-figure.js sets its height */
+.cram-fig .pz-plot { display: block; width: 100%; height: 210px; margin-top: 14px; }
+
+/* The still: what the figure shows before its script runs (without JavaScript, or when the data cannot be loaded).
+   Inline SVG written by tools/make-cram-puzzles-still.mjs: each puzzle solved by the model, and the Sudoku search's
+   energy. The script marks the figure .pz-live when it has the data; then the canvases replace the SVG, in the same
+   boxes. Play and the dots need the script: they show only then (the script adds the shuffle buttons) */
+.cram-fig .pz-fig:not(.pz-live) :is(.pz-canvas, .pz-plot, .pz-play, .pz-dots) { display: none; }
+.cram-fig .pz-fig.pz-live :is(.pz-still, .pz-plot-still) { display: none; }
+.cram-fig .pz-play[hidden] { display: none; }
+.cram-fig .pz-still { display: block; width: 100%; height: auto; }
+.cram-fig .pz-draw .pz-still { aspect-ratio: 1; }
+.cram-fig .pz-plot-still { margin-top: 14px; }
+.cram-fig .pz-still-plot-narrow { display: none; }
+.cram-fig .pz-still text { font-family: var(--fig-sans); font-variant-numeric: tabular-nums; }
+.cram-fig .pz-still :is(path, rect, circle) { stroke-linejoin: round; }
+.cram-fig .pz-still .s-paper { fill: #fff; }
+.cram-fig .pz-still .s-paper-text { fill: #fff; }
+.cram-fig .pz-still :is(.s-ink, .s-ink-fill) { fill: var(--ink); }
+.cram-fig .pz-still .s-muted { fill: var(--muted); }
+.cram-fig .pz-still .s-title { font-weight: 500; }
+.cram-fig .pz-still .s-semi { font-weight: 600; }
+.cram-fig .pz-still .s-bold { font-weight: 700; }
+.cram-fig .pz-still .s-green { fill: var(--pz-green); }
+.cram-fig .pz-still .s-blue { fill: var(--pz-blue); }
+.cram-fig .pz-still .s-green-tint { fill: var(--pz-green); fill-opacity: .16; }
+.cram-fig .pz-still .s-blue-tint { fill: var(--pz-blue); fill-opacity: .1; }
+.cram-fig .pz-still .s-square { fill: var(--pz-square); }
+.cram-fig .pz-still .s-wall { fill: var(--ink); fill-opacity: .82; }
+.cram-fig .pz-still .s-none { fill: none; }
+.cram-fig .pz-still .s-line { fill: none; stroke: var(--line); stroke-width: 1; }
+.cram-fig .pz-still .s-thick { fill: none; stroke: var(--text-secondary, #48433c); stroke-width: 1.5; }
+.cram-fig .pz-still .s-wall-line { stroke: var(--ink); stroke-opacity: .82; stroke-width: 1; }
+.cram-fig .pz-still .s-axis-line { fill: none; stroke: var(--axis); stroke-width: 1; }
+.cram-fig .pz-still .s-edge { fill: none; stroke: var(--muted); stroke-opacity: .55; stroke-width: 1.4; }
+.cram-fig .pz-still .s-ring { fill: none; stroke: var(--pz-green); stroke-width: 2; }
+.cram-fig .pz-still .s-vertex { stroke: var(--ink); stroke-opacity: .55; stroke-width: 1.2; }
+.cram-fig .pz-still .s-field { fill: var(--pz-field, #6a58b0); }
+.cram-fig .pz-still .s-chain.s-field-line { fill: none; stroke: var(--pz-field, #6a58b0); stroke-opacity: 1; }
+.cram-fig .pz-still .s-end.s-field { fill: var(--pz-field, #6a58b0); }
+.cram-fig .pz-still .s-letter-disc { stroke: #fff; stroke-width: 1.5; }
+.cram-fig .pz-still .s-c1 { fill: var(--pz-c1); }
+.cram-fig .pz-still .s-c2 { fill: var(--pz-c2); }
+.cram-fig .pz-still .s-c3 { fill: var(--pz-c3); }
+.cram-fig .pz-still .s-threshold { fill: none; stroke: var(--pz-green); stroke-width: 1.4; stroke-dasharray: 5 4; }
+.cram-fig .pz-still .s-chain { fill: none; stroke: var(--pz-blue); stroke-opacity: .35; stroke-width: 1; }
+.cram-fig .pz-still .s-winner { stroke-opacity: 1; stroke-width: 2; }
+.cram-fig .pz-still .s-end { fill: var(--pz-green); stroke: #fff; stroke-width: 1.5; }
+.cram-fig .pz-dots { display: none; }
+
+@media (width <= 640px) {
+  /* dots under the cards say which card is in the centre; Play moves through the cards */
+  /* a phone: the cards swipe (native touch scrolling, centre snap), each 78% of the row wide, with a strip of the cards on both
+     sides showing; a tap on a strip plays that card and brings it to the centre */
+  .cram-fig .pz-row { position: relative; display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory;
+    overscroll-behavior-x: contain; touch-action: pan-x pan-y; -webkit-overflow-scrolling: touch;
+    margin: 0 -18px; padding: 0 11% 4px; scrollbar-width: none; }
+  .cram-fig .pz-row::-webkit-scrollbar { display: none; }
+  /* 100% of the row's content box is 78% of the row: the 11% padding on each side shows the neighbours, less the gap */
+  .cram-fig .pz-panel { flex: 0 0 100%; scroll-snap-align: center; }
+  .cram-fig .pz-dots { display: flex; justify-content: center; gap: 8px; margin-top: 8px; }
+  .cram-fig .pz-dots span { width: 6px; height: 6px; border-radius: 50%; background: var(--axis); transition: background .2s; }
+  .cram-fig .pz-dots span[data-on] { background: var(--ink); }
+  .cram-fig .pz-plot { height: 190px; margin-top: 10px; }
+  .cram-fig .pz-plot-still { margin-top: 10px; }
+  .cram-fig .pz-still-plot-wide { display: none; }
+  .cram-fig .pz-still-plot-narrow { display: block; }
+  .cram-fig .pz-note { min-height: 2.7em; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cram-fig .pz-panel, .cram-fig .pz-dots span { transition: none; }
+}

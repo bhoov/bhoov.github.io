@@ -1,0 +1,7 @@
+---
+// The main site's top bar (bhoov.com), shown on every page of this blog in place of Bloggie's "Benjamin Hoover / Blog"
+// line (bloggie/lib/header.js). It is the site's own component, so the two bars are always the same; see its comment.
+// Links are absolute, so a downloaded copy of a post still links to the site.
+import SiteHeader from '../../src/components/SiteHeader.astro'
+---
+<SiteHeader origin="https://bhoov.com" current="blog" />
