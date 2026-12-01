@@ -1,7 +1,31 @@
 ---
 // The main site's top bar (bhoov.com), shown on every page of this blog in place of Bloggie's "Benjamin Hoover / Blog"
 // line (bloggie/lib/header.js). It is the site's own component, so the two bars are always the same; see its comment.
-// Links are absolute, so a downloaded copy of a post still links to the site.
+// In a build its links are absolute, so a downloaded copy of a post still links to the site. Under `npm run dev` they are
+// root paths (/, /#research, /cv), so that under the main site's `pnpm dev`, which serves the blog at /blog/, they stay on
+// the dev server. The blog's own dev server has only /blog/, so there the main site's pages are not found.
+// On the blog the bar leaves while the reader scrolls down and comes back when they scroll up (the script below, and
+// .site-header[data-away] in src/styles/site.css), so that it does not take a line of the screen while they read.
 import SiteHeader from '../../src/components/SiteHeader.astro'
 ---
-<SiteHeader origin="https://bhoov.com" current="blog" />
+<SiteHeader origin={import.meta.env.DEV ? '' : 'https://bhoov.com'} current="blog" />
+
+<script>
+  const header = document.querySelector('.site-header')
+  if (header) {
+    const STEP = 6 // px of scrolling, so that a small jitter does not move the bar
+    let lastY = scrollY
+    let frame = 0
+    const update = () => {
+      frame = 0
+      const y = scrollY
+      if (y < header.offsetHeight) delete header.dataset.away
+      else if (y > lastY + STEP) header.dataset.away = ''
+      else if (y < lastY - STEP) delete header.dataset.away
+      if (Math.abs(y - lastY) > STEP || y < header.offsetHeight) lastY = y
+    }
+    addEventListener('scroll', () => { if (!frame) frame = requestAnimationFrame(update) }, { passive: true })
+    // A key or a click inside the bar brings it back, so that a keyboard user can always reach it.
+    header.addEventListener('focusin', () => delete header.dataset.away)
+  }
+</script>

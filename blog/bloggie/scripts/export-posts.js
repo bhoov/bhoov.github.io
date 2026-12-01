@@ -5,6 +5,8 @@
 //   <name>-agent.html  a text export for language models (bloggie/scripts/export/agent.js)
 //   <name>.pdf         the page as a PDF, each animation as its still image (bloggie/scripts/export/pdf.js)
 //   <name>-slides.pdf  the page's deck as a PDF, one slide per page, when the byline links to a deck
+//   <name>-slides.html the page's deck as one HTML file that opens from disk, for its Download button (every deck
+//                      whose front matter does not set download: false; a post's downloads: false does not affect it)
 // <name> is the last part of the page's path: the post's slug, or the subpage's name.
 // Each export inlines the page's scripts, styles, fonts and data into one file and bundles its figures, which takes
 // time and space for every page; so a page without the control gets none.
@@ -14,7 +16,7 @@
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { dist } from './export/common.js'
-import { downloadNames, exportPost } from './export/index.js'
+import { downloadNames, exportDeck, exportPost } from './export/index.js'
 
 const kb = (data) => `${Math.round(Buffer.byteLength(data) / 1024)} KB`
 // The byline's download control (layouts/Post.astro); a deck's page and a page that turns downloads off have none.
@@ -41,6 +43,17 @@ for (const path of offering) {
   const names = downloadNames(path)
   for (const kind of ['page', 'agent']) writeFileSync(join(dist, 'posts', path, names[kind]), files[kind])
   console.log(`export-posts: ${path}/${names.page} (${kb(files.page)}), ${names.agent} (${kb(files.agent)})`)
+}
+
+// The decks with a Download button (layouts/Slides.astro): each as one file beside its post.
+const DECK_OFFERS = /<[^>]*\sdata-deck-download[\s>=]/
+for (const deckPath of built.filter((p) => p.endsWith('/slides'))) {
+  if (!DECK_OFFERS.test(readFileSync(join(dist, 'posts', deckPath, 'index.html'), 'utf8'))) continue
+  const path = deckPath.slice(0, -'/slides'.length)
+  const name = downloadNames(path).deck
+  const file = await exportDeck({ out: dist, path })
+  writeFileSync(join(dist, 'posts', path, name), file)
+  console.log(`export-posts: ${path}/${name} (${kb(file)})`)
 }
 
 // The PDFs, after the other downloads: one browser prints them all.

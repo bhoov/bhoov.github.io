@@ -4,9 +4,10 @@
 //               { type: 'solve', key, task, index, seed }  solve pool puzzle `index` of `task`
 // Messages out: { type: 'progress', key, moves }          during a long search, about every 16,000 moves
 //               { type: 'done', key, result }             the trajectory (puzzles-engine.js solve)
-// The engine is loaded with this file's own version query, so that a new engine is not taken from a stale cache.
-const version = new URL(import.meta.url).searchParams.get('v') || ''
-const engine = import(`./puzzles-engine.js${version ? `?v=${version}` : ''}`)
+// bhoov.com/blog change: the engine is imported, so that the build puts it in this worker (puzzles-figure.js starts it
+// with Vite's ?worker&inline, as a worker made from the page's own memory, which a page opened from disk can start).
+import * as Engine from './puzzles-engine.js'
+const engine = Promise.resolve(Engine)
 let models = {}
 
 self.onmessage = async ({ data: msg }) => {

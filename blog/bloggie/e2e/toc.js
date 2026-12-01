@@ -4,8 +4,9 @@
 //     goes to its heading. A section is any h2 or h3 of the text, so a heading the list misses fails it.
 //   tocUse: on one post, as a reader uses it, in two windows of its own. Narrow: the bar stays out of the way at the
 //     top and while the reader scrolls down, comes in when they scroll up, names the section they are in, opens its
-//     list on T, and goes to a section without covering its heading. Wide: the list is in the margin from the start,
-//     marks the section on screen, folds away and back on T, and keeps one position beside the widest figure, or fades on overlap in a narrower window.
+//     list on T, and goes to a section without covering its heading. Wide: the rail stays out of the way at the top, is in
+//     the margin once the reader is past the post's header, marks the section on screen, opens into a card of section
+//     names on T and closes on T, and keeps one position beside the widest figure, or fades on overlap.
 import { expect } from './helpers.js'
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
@@ -87,28 +88,32 @@ export async function tocUse({ check, browser, url, label }) {
       await page.close()
     }
   })
-  await check(label, 'table of contents, wide: in the margin, marks the section on screen, folds on T, avoids wide figures', async () => {
+  await check(label, 'table of contents, wide: a rail in the margin past the header, marks the section on screen, opens on T, avoids wide figures', async () => {
     const page = await browser.newPage({ width: 1440, height: 900 })
+    // The section names the reader can see: a name the rail hides is 1 px wide.
+    const named = () => page.evaluate(`[...${NAV}.querySelectorAll('.toc-text')].filter((t) => t.offsetParent && t.getBoundingClientRect().width > 1).length`)
     try {
       await page.goto(url)
       await sleep(500)
-      expect(await shown(page), 'the list is not in the margin at the top of the post')
-      const margin = await page.evaluate(`[Math.round(${NAV}.getBoundingClientRect().right), Math.round(document.querySelector('main > p').getBoundingClientRect().left)]`)
-      expect(margin[0] <= margin[1] - 16, `the list ends at ${margin[0]} px, the text starts at ${margin[1]} px`)
+      expect(!(await shown(page)), 'the rail shows at the top of the post')
       const section = await page.evaluate(longest)
       await page.evaluate(`document.getElementById('${section.id}').scrollIntoView(); scrollBy(0, 100)`)
-      await sleep(300)
-      const marked = await page.evaluate(`${NAV}.querySelector('[aria-current]')?.getAttribute('href')`)
-      expect(marked === `#${section.id}`, `the list marks ${marked}, the reader is in #${section.id}`)
+      await sleep(400)
+      expect(await shown(page), 'the rail is not in the margin past the post\'s header')
+      const margin = await page.evaluate(`[Math.round(${NAV}.getBoundingClientRect().right), Math.round(document.querySelector('main > p').getBoundingClientRect().left)]`)
+      expect(margin[0] <= margin[1] - 16, `the rail ends at ${margin[0]} px, the text starts at ${margin[1]} px`)
+      const marked = await page.evaluate(`[${NAV}.querySelector('[aria-current]')?.getAttribute('href'), ${NAV}.querySelector('.toc-section > a')?.getAttribute('href')]`)
+      expect(marked[0] === `#${section.id}` && marked[1] === `#${section.id}`, `the rail marks ${marked.join(' and ')}, the reader is in #${section.id}`)
+      const rail = await named()
       await press(page, 't')
       await sleep(250)
-      const folded = await page.evaluate(`[...${NAV}.querySelectorAll('.toc-list a')].filter((a) => a.offsetParent).length`)
+      const opened = await named()
       await press(page, 't')
       await sleep(250)
-      const unfolded = await page.evaluate(`[...${NAV}.querySelectorAll('.toc-list a')].filter((a) => a.offsetParent).length`)
-      expect(folded === 0 && unfolded > 0, `T folded the list to ${folded} entries and back to ${unfolded}`)
+      const closed = await named()
+      expect(rail === 0 && opened >= 3 && closed === 0, `the rail names ${rail} sections, T opened a card that names ${opened}, T again left ${closed}`)
       // A figure wider than the text: keep the chosen position, and fade if it overlaps.
-      const wide = await page.evaluate(`(() => { const r = ${NAV}.getBoundingClientRect().right; return [...document.querySelectorAll('main > *')].findIndex((el) => el.getBoundingClientRect().left < r) })()`)
+      const wide = await page.evaluate(`(() => { const r = ${NAV}.getBoundingClientRect().right; return [...document.querySelectorAll('main > *')].findIndex((el) => { const b = el.getBoundingClientRect(); return b.width > 0 && b.left < r }) })()`)
       let beside = null
       if (wide >= 0) {
         await page.evaluate(`(() => { const el = document.querySelectorAll('main > *')[${wide}]; scrollBy(0, el.getBoundingClientRect().top - ${NAV}.getBoundingClientRect().top - 20) })()`)
@@ -124,16 +129,19 @@ export async function tocUse({ check, browser, url, label }) {
         if (!after) expect(await shown(page), 'the list does not come back once the wide figure has passed')
       }
       if (page.problems.length) throw new Error(page.problems.join('\n'))
-      return { marked, folded, unfolded, fadedBeside: beside }
+      return { marked: marked[0], rail, opened, closed, fadedBeside: beside }
     } finally {
       await page.close()
     }
   })
 }
 
-// A 64rem figure at each window width tests both sides of the fit threshold and a fixed position throughout scrolling.
+// A 64rem figure at each window width tests the fit threshold and a fixed position throughout scrolling. The rail is narrow,
+// so it fits beside a 64rem figure from 75rem up; a window where it would not fit falls back beside the prose and fades.
 export async function tocSpace({ check, browser, url, label }) {
   await check(label, 'table of contents stays beside the widest figure, falling back beside prose when necessary', async () => {
+    // A place past the post's header, where the rail shows, and above the figure that the check adds.
+    const start = `scrollTo(0, document.querySelector('.article-header').getBoundingClientRect().bottom + scrollY + 40)`
     const page = await browser.newPage({ width: 1920, height: 900 })
     try {
       await page.goto(url)
@@ -151,7 +159,7 @@ export async function tocSpace({ check, browser, url, label }) {
       const seen = []
       for (const width of [1920, 1600, 1440, 1200, 1920]) {
         await page.cdp('Emulation.setDeviceMetricsOverride', { width, height: 900, deviceScaleFactor: 1, mobile: false })
-        await page.evaluate('scrollTo(0, 0)')
+        await page.evaluate(start)
         await sleep(300)
         const before = await page.evaluate(`${NAV}.getBoundingClientRect().left`)
         expect(before >= 23, 'the list must preserve its window margin')
@@ -164,14 +172,14 @@ export async function tocSpace({ check, browser, url, label }) {
         })()`)
         const visible = await shown(page)
         expect(Math.abs(boxes.left - before) < 1, 'scrolling beside a figure must not move the list sideways')
-        if (width >= 1600) expect(visible && Math.abs(boxes.figure - boxes.right - 12) < 1, 'a roomy window must place the list 12px beside the widest figure')
+        if (boxes.figure - 12 - (boxes.right - boxes.left) >= 24) expect(visible && Math.abs(boxes.figure - boxes.right - 12) < 1, 'a roomy window must place the list 12px beside the widest figure')
         else {
           expect(!visible, 'the list must hide when it cannot fit beside the figure')
           expect(Math.abs(boxes.prose - boxes.right - 40) < 1, 'a narrower window must fall back to the prose-side position')
         }
         seen.push({ width, visible, ...boxes })
       }
-      await page.evaluate('scrollTo(0, 0)')
+      await page.evaluate(start)
       await sleep(300)
       expect(await shown(page), 'the list must return after the figure passes')
       expect(await page.evaluate(`Math.abs(${NAV}.getBoundingClientRect().left - ${seen.at(-1).left}) < 1`), 'the list must keep its position after the figure passes')

@@ -36,17 +36,20 @@ if (!existsSync(join(dist, 'index.html'))) throw new Error('e2e: dist/ is empty;
 rmSync(reportDir, { recursive: true, force: true })
 mkdirSync(reportDir, { recursive: true })
 
-// --- a static server for dist/ ---------------------------------------------
+// --- a static server for dist/, at the site's base path (BASE_PATH, as the build) ---------------------------------
+const BASE = process.env.BASE_PATH || '/'
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.mp4': 'video/mp4', '.woff2': 'font/woff2', '.woff': 'font/woff', '.ttf': 'font/ttf', '.svg': 'image/svg+xml' }
 const server = createServer((req, res) => {
-  let file = join(dist, decodeURIComponent(new URL(req.url, 'http://x').pathname))
+  const pathname = decodeURIComponent(new URL(req.url, 'http://x').pathname)
+  if (!pathname.startsWith(BASE)) { res.statusCode = 404; return res.end('not found') }
+  let file = join(dist, pathname.slice(BASE.length))
   if (existsSync(file) && statSync(file).isDirectory()) file = join(file, 'index.html')
   if (!file.startsWith(dist) || !existsSync(file)) { res.statusCode = 404; return res.end('not found') }
   res.setHeader('Content-Type', TYPES[extname(file)] ?? 'application/octet-stream')
   res.end(readFileSync(file))
 })
 await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve))
-const site = `http://127.0.0.1:${server.address().port}/`
+const site = `http://127.0.0.1:${server.address().port}${BASE}`
 
 // --- checks ----------------------------------------------------------------
 const results = []
@@ -292,6 +295,62 @@ for (const file of htmlPages(dist)) {
         await deck.close()
       }
     })
+    // A demo never keeps the keys that move the deck (lib/slides.js): with a figure's button, slider or video focused, as a
+    // click on it leaves it, →, Space and PageDown still go to the next click, and Space does not also press the button.
+    await check(label, '→, Space and PageDown move the deck while a figure\'s control has the focus', async () => {
+      const wait = (ms) => new Promise((r) => setTimeout(r, ms))
+      const controls = 'button, input:is([type="range"], [type="checkbox"]), video, [role="slider"], [role="button"], summary'
+      const found = await page.evaluate(`[...document.querySelectorAll('.deck > .slide')].map((s, i, all) => i + 1 < all.length && s.querySelector(${JSON.stringify(controls)}) ? i + 1 : 0).filter(Boolean)`)
+      if (!found.length) return 'no figure controls on this deck'
+      const KEYS = { ArrowRight: ['ArrowRight', 39], ' ': ['Space', 32], PageDown: ['PageDown', 34] }
+      const tried = []
+      for (const slide of found.slice(0, 4)) {
+        for (const [key, [code, vk]] of Object.entries(KEYS)) {
+          await page.evaluate(`location.hash = '#${slide}'`)
+          await wait(400)
+          const before = await page.evaluate(`(() => { const el = document.querySelector('.deck > .slide.active').querySelector(${JSON.stringify(controls)}); el.setAttribute('tabindex', el.getAttribute('tabindex') ?? '0'); el.focus(); window.__pressed = 0; el.addEventListener('click', () => window.__pressed++, { once: true }); return location.hash + ' ' + document.activeElement.tagName.toLowerCase() })()`)
+          for (const type of ['keyDown', 'keyUp']) await page.cdp('Input.dispatchKeyEvent', { type, key, code, windowsVirtualKeyCode: vk, text: type === 'keyDown' && key === ' ' ? ' ' : undefined })
+          await wait(300)
+          const after = await page.evaluate('location.hash')
+          const pressed = await page.evaluate('window.__pressed')
+          if (after === before.split(' ')[0]) throw new Error(`slide ${slide}: ${key === ' ' ? 'Space' : key} with the ${before.split(' ')[1]} focused left the deck at ${after}`)
+          if (pressed) throw new Error(`slide ${slide}: Space with the ${before.split(' ')[1]} focused also pressed it`)
+          tried.push(`${slide}:${code}`)
+        }
+      }
+      await page.evaluate(`location.hash = '#1'`)
+      return tried.join(' ')
+    })
+    // The deck's Download button (layouts/Slides.astro): one file, beside the post, that opens from disk with no network,
+    // with every slide, every figure hydrated, its videos loaded, and no Download button of its own.
+    await check(label, 'the Download file opens from disk with no network; its slides, figures and videos work', async () => {
+      const href = await page.evaluate(`document.querySelector('[data-deck-download]')?.getAttribute('href') ?? null`)
+      if (!href) return 'no Download button (front matter download: false)'
+      const slug = path.split('/')[1]
+      const name = downloadNames(slug).deck
+      if (!href.endsWith(`/posts/${slug}/${name}`)) throw new Error(`the Download button links to ${href}, not …/posts/${slug}/${name}`)
+      const deckFile = join(dist, 'posts', slug, name)
+      if (!existsSync(deckFile)) throw new Error(`${deckFile} is missing`)
+      files[relative(dist, deckFile)] = { bytes: statSync(deckFile).size, sha256: createHash('sha256').update(readFileSync(deckFile)).digest('hex') }
+      const want = await page.evaluate(`document.querySelectorAll('.deck > .slide').length`)
+      const file = await browser.newPage({ width: 1280, height: 720 })
+      try {
+        await file.cdp('Network.enable')
+        await file.cdp('Network.setBlockedURLs', { urls: ['http://*', 'https://*'] })
+        await file.goto(pathToFileURL(deckFile).href)
+        await file.waitFor(`document.querySelector('.deck > .slide.active')`, { timeout: 15000, what: 'the deck from disk' })
+        const islands = await file.waitFor(`(() => { const all = [...document.querySelectorAll('astro-island')]; return all.every((el) => !el.hasAttribute('ssr')) && String(all.length) })()`, { timeout: 30000, what: 'the figures to hydrate' })
+        const videos = await file.waitFor(`(() => { const all = [...document.querySelectorAll('.deck video')]; return all.every((v) => v.readyState >= 1 && !v.error) && String(all.length) })()`, { timeout: 20000, what: 'the videos to load' })
+        const seen = await file.evaluate(`({ slides: document.querySelectorAll('.deck > .slide').length, download: !!document.querySelector('[data-deck-download]'), requests: performance.getEntriesByType('resource').map((e) => e.name).filter((u) => !/^(data|blob):/.test(u)) })`)
+        if (seen.slides !== want) throw new Error(`${seen.slides} slides in the file, ${want} on the site`)
+        if (seen.download) throw new Error('the file has a Download button')
+        if (seen.requests.length) throw new Error(`the file asks for ${seen.requests.join(', ')}`)
+        if (file.problems.length) throw new Error(file.problems.join('; '))
+        return `${Math.round(statSync(deckFile).size / 1024)} KB; ${seen.slides} slides, ${islands} figures, ${videos} videos`
+      } finally {
+        await file.close()
+      }
+    })
   }
   const post = postPath(path)
   if (!post) continue
@@ -407,8 +466,19 @@ await browser.close()
 server.close()
 
 // The download links under `npm run dev`, which has no built files: the dev server builds them on request.
-await check('npm run dev', 'the download links return the two HTML files and the PDF', async () => {
-  const post = readdirSync(join(dist, 'posts')).find((slug) => existsSync(join(dist, 'posts', slug, 'index.html')))
+// The first post that offers downloads (a post's front matter downloads: false turns them off), and the first deck with a
+// Download button (a deck's download: false), which may be another post's.
+await check('npm run dev', 'the download links return the two HTML files, the PDF and the deck file', async () => {
+  const built = (...parts) => { try { return readFileSync(join(dist, 'posts', ...parts, 'index.html'), 'utf8') } catch { return '' } }
+  const slugs = readdirSync(join(dist, 'posts'))
+  const post = slugs.find((slug) => built(slug).includes('data-download'))
+  const deck = slugs.find((slug) => built(slug, 'slides').includes('data-deck-download'))
+  // Markers every export has: the interactive page's module table, the agent download's opening note, the deck's main.
+  const wanted = [
+    ...(post ? [[post, downloadNames(post).page, 'window.__postModules'], [post, downloadNames(post).agent, '<b>About this file.</b>'], [post, downloadNames(post).pdf, '%PDF-']] : []),
+    ...(deck ? [[deck, downloadNames(deck).deck, 'class="deck"']] : []),
+  ]
+  if (!wanted.length) return 'no post offers downloads, and no deck has a Download button'
   // A dev server of this checkout's own, beside any the author has running (--ignore-lock), so the check
   // tests this code and not an older server's. --ignore-lock also keeps it in this process: run by an
   // agent, `astro dev` otherwise moves to the background, and kill() would not stop it.
@@ -423,12 +493,10 @@ await check('npm run dev', 'the download links return the two HTML files and the
       if (!origin) await new Promise((r) => setTimeout(r, 200))
     }
     if (!origin) throw new Error(`the dev server did not start:\n${output.slice(-500)}`)
-    const base = `${origin}${process.env.BASE_PATH || '/'}posts/${post}/`
     const observed = {}
-    // Markers every export has: the interactive page's module table, the agent download's opening note.
-    for (const [name, marker] of [[`${post}.html`, 'window.__postModules'], [`${post}-agent.html`, '<b>About this file.</b>'], [`${post}.pdf`, '%PDF-']]) {
+    for (const [slug, name, marker] of wanted) {
       // The dev server restarts when a source file changes; a dropped connection is retried once.
-      const get = () => fetch(base + name).then(async (res) => ({ res, body: await res.text() }))
+      const get = () => fetch(`${origin}${BASE}posts/${slug}/${name}`).then(async (res) => ({ res, body: await res.text() }))
       const { res, body } = await get().catch(() => new Promise((r) => setTimeout(r, 3000)).then(get)).catch((error) => { throw new Error(`${name}: ${error.cause?.code ?? error.message}`) })
       if (res.status !== 200) throw new Error(`${name}: HTTP ${res.status}: ${body.slice(0, 200)}`)
       if (!/attachment/.test(res.headers.get('content-disposition') ?? '')) throw new Error(`${name} is not sent as a download`)

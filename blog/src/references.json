@@ -311,5 +311,185 @@
     "year": 2026,
     "venue": "arXiv:2601.10679",
     "url": "https://arxiv.org/abs/2601.10679"
+  },
+  "brouard2020": {
+    "type": "paper",
+    "title": "Pushing Data into CP Models Using Graphical Model Learning and Solving",
+    "authors": [
+      "Céline Brouard",
+      "Simon de Givry",
+      "Thomas Schiex"
+    ],
+    "year": 2020,
+    "venue": "CP 2020",
+    "url": "https://doi.org/10.1007/978-3-030-58475-7_47"
+  },
+  "defresne2023": {
+    "type": "paper",
+    "title": "Scalable Coupling of Deep Learning with Logical Reasoning",
+    "authors": [
+      "Marianne Defresne",
+      "Sophie Barbe",
+      "Thomas Schiex"
+    ],
+    "year": 2023,
+    "venue": "IJCAI 2023",
+    "url": "https://doi.org/10.24963/ijcai.2023/402"
+  },
+  "defresne2026": {
+    "type": "paper",
+    "title": "Scaling Neuro-symbolic Problem Solving: Solver-Free Learning of Constraints and Objectives",
+    "authors": [
+      "Marianne Defresne",
+      "Romain Gambardella",
+      "Sophie Barbe",
+      "Thomas Schiex"
+    ],
+    "year": 2026,
+    "venue": "Journal of Artificial Intelligence Research 85; arXiv:2508.20978",
+    "url": "https://arxiv.org/abs/2508.20978"
+  },
+  "peterson-soderberg1989": {
+    "type": "paper",
+    "title": "A New Method for Mapping Optimization Problems onto Neural Networks",
+    "authors": [
+      "Carsten Peterson",
+      "Bo Söderberg"
+    ],
+    "year": 1989,
+    "venue": "International Journal of Neural Systems 1 (1), 3–22",
+    "url": "https://doi.org/10.1142/S0129065789000414"
+  },
+  "amari1972": {
+    "type": "paper",
+    "title": "Learning Patterns and Pattern Sequences by Self-Organizing Nets of Threshold Elements",
+    "authors": [
+      "Shun-Ichi Amari"
+    ],
+    "year": 1972,
+    "venue": "IEEE Transactions on Computers C-21 (11), 1197–1206",
+    "url": "https://doi.org/10.1109/T-C.1972.223477"
+  },
+  "lecun2006": {
+    "type": "paper",
+    "title": "A Tutorial on Energy-Based Learning",
+    "authors": [
+      "Yann LeCun",
+      "Sumit Chopra",
+      "Raia Hadsell",
+      "Marc'Aurelio Ranzato",
+      "Fu Jie Huang"
+    ],
+    "year": 2006,
+    "venue": "Predicting Structured Data, MIT Press",
+    "url": "http://yann.lecun.com/exdb/publis/pdf/lecun-06.pdf"
+  },
+  "rrn2018": {
+    "type": "paper",
+    "title": "Recurrent Relational Networks",
+    "authors": [
+      "Rasmus Berg Palm",
+      "Ulrich Paquet",
+      "Ole Winther"
+    ],
+    "year": 2018,
+    "venue": "NeurIPS 2018",
+    "url": "https://arxiv.org/abs/1711.08028"
+  },
+  "universal-transformer2019": {
+    "type": "paper",
+    "title": "Universal Transformers",
+    "authors": [
+      "Mostafa Dehghani",
+      "Stephan Gouws",
+      "Oriol Vinyals",
+      "Jakob Uszkoreit",
+      "Łukasz Kaiser"
+    ],
+    "year": 2019,
+    "venue": "ICLR 2019",
+    "url": "https://openreview.net/forum?id=HyzdRiR9Y7"
+  },
+  "dense-am2016": {
+    "type": "paper",
+    "title": "Dense Associative Memory for Pattern Recognition",
+    "authors": [
+      "Dmitry Krotov",
+      "John J. Hopfield"
+    ],
+    "year": 2016,
+    "venue": "NeurIPS 2016",
+    "url": "https://arxiv.org/abs/1606.01164"
+  },
+  "am-tutorial2025": {
+    "type": "paper",
+    "title": "Modern Methods in Associative Memory",
+    "authors": [
+      "Dmitry Krotov",
+      "Benjamin Hoover",
+      "Parikshit Ram",
+      "Bao Pham"
+    ],
+    "year": 2025,
+    "venue": "arXiv:2507.06211",
+    "url": "https://arxiv.org/abs/2507.06211"
+  },
+  "pondernet2021": {
+    "type": "paper",
+    "title": "PonderNet: Learning to Ponder",
+    "authors": [
+      "Andrea Banino",
+      "Jan Balaguer",
+      "Charles Blundell"
+    ],
+    "year": 2021,
+    "venue": "ICML 2021 Workshop on Automated Machine Learning; arXiv:2107.05407",
+    "url": "https://arxiv.org/abs/2107.05407"
+  },
+  "du-mordatch2019": {
+    "type": "paper",
+    "title": "Implicit Generation and Modeling with Energy-Based Models",
+    "authors": [
+      "Yilun Du",
+      "Igor Mordatch"
+    ],
+    "year": 2019,
+    "venue": "NeurIPS 2019",
+    "url": "https://arxiv.org/abs/1903.08689"
+  },
+  "geman1984": {
+    "type": "paper",
+    "title": "Stochastic Relaxation, Gibbs Distributions, and the Bayesian Restoration of Images",
+    "authors": [
+      "Stuart Geman",
+      "Donald Geman"
+    ],
+    "year": 1984,
+    "venue": "IEEE Transactions on Pattern Analysis and Machine Intelligence 6 (6), 721–741",
+    "url": "https://doi.org/10.1109/TPAMI.1984.4767596"
+  },
+  "attractor2026": {
+    "type": "paper",
+    "title": "Solve the Loop: Attractor Models for Language and Reasoning",
+    "authors": [
+      "Jacob Fein-Ashley",
+      "Paria Rashidinejad"
+    ],
+    "year": 2026,
+    "venue": "arXiv:2605.12466",
+    "url": "https://arxiv.org/abs/2605.12466"
+  },
+  "akorn2025": {
+    "type": "paper",
+    "title": "Artificial Kuramoto Oscillatory Neurons",
+    "authors": [
+      "Takeru Miyato",
+      "Sindy Löwe",
+      "Andreas Geiger",
+      "Max Welling"
+    ],
+    "year": 2025,
+    "venue": "ICLR 2025",
+    "url": "https://openreview.net/forum?id=nwDRD4AMoN"
   }
 }

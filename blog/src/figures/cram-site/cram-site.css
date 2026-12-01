@@ -137,6 +137,18 @@
 /* Maze-Hard on a slide: a narrower maze, so that the square maze fits the stage's height at a readable zoom */
 .slide .cram-fig .mh-body { grid-template-columns: minmax(0, 36fr) minmax(0, 64fr); }
 
+/* A dropdown's one row in a post (SiteFigure part=1 or 2): an open card with its drawing alone, centered, and no summary */
+.cram-explainer[data-part] > summary { display: none; }
+.wrap.wrap .cram-explainer[data-part] .ex-rows > li { display: block; padding: 22px 0 16px; border: 0; }
+.wrap.wrap .cram-explainer[data-part="1"] .ex-rows > li:nth-child(2),
+.wrap.wrap .cram-explainer[data-part="2"] .ex-rows > li:nth-child(1) { display: none; }
+.cram-explainer[data-part] .ex-text { display: none; }
+.wrap .cram-explainer[data-part] :is(.ex-loop, .ex-visual, .ex-well, .ex-shape) { max-width: 440px; }
+.wrap .cram-explainer[data-part] .ex-visual .ex-loop { max-width: none; }
+.wrap.wrap .cram-explainer[data-part="all"] .ex-rows { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 28px; }
+.wrap.wrap .cram-explainer[data-part] .ex-label { margin: 0 0 10px; font-size: 14px; font-weight: 500; text-align: center; color: var(--ink); }
+@media (width <= 640px) { .wrap.wrap .cram-explainer[data-part="all"] .ex-rows { grid-template-columns: minmax(0, 1fr); } }
+
 /* On a slide: faint Play and Reset buttons beside a dropdown's drawing (ebm-explainer.js), clearer under the pointer */
 .cram-slide :is(.ex-visual, .ex-row) { position: relative; }
 .cram-slide .ex-replay { position: absolute; top: 0; right: -52px; display: flex; flex-direction: column; gap: 8px; opacity: 0.35; transition: opacity 0.2s ease; }

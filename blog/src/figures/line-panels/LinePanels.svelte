@@ -19,14 +19,17 @@
   const slide = $derived(medium === 'slide')
 
   let width = $state(720)
-  const M = $derived(slide ? { top: 8, right: 16, bottom: 72, left: 84 } : { top: 8, right: 12, bottom: 42, left: 58 })
+  // Category labels closer than 44 px (a phone) overlap: every other one goes a line lower, and the axis title with them.
+  const band = data.x.scale === 'band'
+  const crowded = $derived(!slide && band && (width - 70) / data.x.labels.length < 44)
+  const DROP = 13 // px
+  const M = $derived(slide ? { top: 8, right: 16, bottom: 72, left: 84 } : { top: 8, right: 12, bottom: crowded ? 42 + DROP : 42, left: 58 })
   const PANEL = $derived(slide ? (data.panels.length > 1 ? 196 : 360) : data.panels.length > 1 ? 150 : 250)
   const GAP = $derived(slide ? 34 : 18)
   const iw = $derived(Math.max(200, width - M.left - M.right))
   const H = $derived(M.top + data.panels.length * PANEL + (data.panels.length - 1) * GAP + M.bottom)
 
   // x: a band per category, or log10 over the domain
-  const band = data.x.scale === 'band'
   const x = $derived((v) => (band ? ((v + 0.5) / data.x.labels.length) * iw : ((Math.log10(v) - Math.log10(data.x.domain[0])) / (Math.log10(data.x.domain[1]) - Math.log10(data.x.domain[0]))) * iw))
   const xticks = band ? data.x.labels.map((l, k) => [k, l]) : data.x.ticks
 
@@ -82,10 +85,10 @@
           {/each}
           </g>
         {/each}
-        {#each xticks as [v, t]}
-          <text x={x(v)} y={H - M.top - M.bottom + (slide ? 22 : 16)} text-anchor="middle" class="lp-tick" style:fill={ink.muted}>{t}</text>
+        {#each xticks as [v, t], k}
+          <text x={x(v)} y={H - M.top - M.bottom + (slide ? 22 : 16) + (crowded && k % 2 ? DROP : 0)} text-anchor="middle" class="lp-tick" style:fill={ink.muted}>{t}</text>
         {/each}
-        <text x={iw / 2} y={H - M.top - M.bottom + (slide ? 62 : 35)} text-anchor="middle" class="lp-axis lp-xlabel" style:fill={ink.secondary}>{xlabel ?? data.x.label}</text>
+        <text x={iw / 2} y={H - M.top - M.bottom + (slide ? 62 : 35) + (crowded ? DROP : 0)} text-anchor="middle" class="lp-axis lp-xlabel" style:fill={ink.secondary}>{xlabel ?? data.x.label}</text>
       </g>
     </svg>
   </div>

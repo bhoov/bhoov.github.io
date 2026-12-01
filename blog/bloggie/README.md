@@ -51,7 +51,7 @@ You can copy that post's folder, `src/pages/posts/how-this-blog-works/`, to `src
 When developing with `npm run dev`, pressing `e` on a deck opens the slide editor that saves without page reloads, and downloads are prepared on click.
 Cmd+Shift+click (Ctrl+Shift+click) on any text, formula or figure of a post or deck opens its source in VS Code at that line, also when the dev server runs on a machine that VS Code reaches over SSH.
 
-On a post, press `s` to open its deck, or `t` to fold or open the table of contents.
+On a post, press `s` to open its deck, or `t` to open or close the table of contents.
 On a deck:
 
 | Key | What it does |
@@ -63,6 +63,8 @@ On a deck:
 | `p` | speaker view, in a second window |
 | `esc` | back to the post |
 | `e` | the slide editor (under `npm run dev`); its keys follow Figma's |
+
+The keys that move the deck (`→` `←` `space` `page down` `page up`) always move it, even after a click on a demo's button, slider or video; only a text field keeps them.
 
 ## A post is a story you can play with
 
@@ -144,6 +146,10 @@ Without one, a figure prints as it first appears, a video prints as its poster, 
 `npm run build` prints the PDFs with Chrome or Chromium (`CHROME` names another browser).
 On a machine with neither, or with `BLOGGIE_PDF=0`, it builds the site without the PDFs and without their two links.
 A subpage has no downloads unless its front matter sets `downloads: true`, since each download adds to the build's time; a post can turn them off with `downloads: false`.
+
+A deck has its own **Download** button beside **Speaker view**: the deck alone as one HTML file, with its figures, videos, fonts and speaker notes, that opens with a double-click and needs no internet.
+The build makes it from the site as it is, so the file always has the latest slides; the file itself has no Download button.
+A deck's front matter can leave it out with `download: false`; a post's `downloads: false` does not affect it.
 
 ## Publish
 

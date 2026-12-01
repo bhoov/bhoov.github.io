@@ -8,11 +8,12 @@ import CVPublicationEntry from "../components/cv/CVPublicationEntry.astro";
 import CVTalkEntry from "../components/cv/CVTalkEntry.astro";
 import CVReviewerEntry from "../components/cv/CVReviewerEntry.astro";
 import CVPressEntry from "../components/cv/CVPressEntry.astro";
+import CVMentorEntry from "../components/cv/CVMentorEntry.astro";
 import { data } from "../data";
 import Icon from "../components/Icon.astro";
 import "../styles/cv.css";
 
-const { people, publications, education, experiences, awards, talks, teaching, reviewer, committee } = data;
+const { people, publications, education, experiences, awards, talks, teaching, mentoring, reviewer, committee } = data;
 const funding = data.funding ?? [];
 const social = data.socialLinkInfo;
 // Service venues, most recent year first; venues with the same latest year keep their order in the YAML file.
@@ -120,6 +121,11 @@ const publicationGroups = [
     <CVHeader title="Teaching" />
     <div class="entries">
       {teaching.map((ta) => <CVRoleEntry title={ta.role} date={ta.date} place={ta.institution} placeUrl={ta.institutionUrl} location={ta.location} people={ta.instructors} peopleLabel={["Instructor:", "Instructors: "]} description={ta.description} directory={people} />)}
+    </div>
+
+    <CVHeader title="Mentoring" />
+    <div class="entries">
+      {mentoring.map((mentee) => <CVMentorEntry mentee={mentee} directory={people} />)}
     </div>
 
     <CVHeader title="Service" />

@@ -4,9 +4,10 @@
 // input, and read the copy's slides.mdx after each step. Then they build the copy, to see that a
 // deck the editor changed builds with its styles and that the build has no editor in it.
 import { execFileSync, spawn } from 'node:child_process'
-import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { cpSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, symlinkSync, unlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { basename, dirname, join, sep } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { applyEdit, outline, readBlock } from '../editor/source.js'
 
 const LABEL = 'slide editor'
@@ -23,10 +24,22 @@ const decksIn = (root) => readdirSync(join(root, 'src/pages/posts')).filter((slu
 // the posts' experiment outputs (_experiments/runs/ and logs/, gigabytes), which no page reads. On
 // macOS the copy is a clone, which takes no space; elsewhere a plain copy. The live update's checks
 // use it too (bloggie/e2e/live.js).
-const SKIP = /^(\.git|dist|\.astro|\.venv|src\/pages\/posts\/[^/]+\/_experiments\/(runs|logs))$/
-const DESCEND = /^(src|src\/pages|src\/pages\/posts|src\/pages\/posts\/[^/]+|src\/pages\/posts\/[^/]+\/_experiments)$/
+const SKIP = /^(\.git|dist|\.astro|\.venv|node_modules\/\.cache|src\/pages\/posts\/[^/]+\/_experiments\/(runs|logs))$/
+const DESCEND = /^(node_modules|src|src\/pages|src\/pages\/posts|src\/pages\/posts\/[^/]+|src\/pages\/posts\/[^/]+\/_experiments)$/
+// The copy sits in a scratch folder beside links to the project's neighbours (the other entries of its parent folder),
+// so that an import which leaves the project, such as a blog inside a site's repository importing the site's
+// ../../src/components/Header.astro, still finds its file. removeCopy deletes the links, never what they lead to.
+// Astro takes a file outside the project for one of its own only when the two share a folder below / (isPathInRoot in
+// @astrojs/vite-plugin-astro), so the scratch folder is in the system's temporary folder when that shares one with the
+// project, and in the project's node_modules/.cache (left out of the copy) when it does not.
 export function copyProject(from, prefix = 'slide-editor-e2e-') {
-  const to = mkdtempSync(join(tmpdir(), prefix))
+  const top = (path) => realpathSync(path).split(sep)[1]
+  const base = top(tmpdir()) === top(from) ? tmpdir() : join(from, 'node_modules/.cache')
+  mkdirSync(base, { recursive: true })
+  const scratch = mkdtempSync(join(base, prefix))
+  const to = join(scratch, basename(from))
+  mkdirSync(to)
+  for (const name of readdirSync(dirname(from))) if (name !== basename(from)) symlinkSync(join(dirname(from), name), join(scratch, name))
   const copy = (rel) => {
     for (const entry of readdirSync(join(from, rel), { withFileTypes: true })) {
       const path = rel ? `${rel}/${entry.name}` : entry.name
@@ -39,7 +52,30 @@ export function copyProject(from, prefix = 'slide-editor-e2e-') {
   }
   copy('')
   rmSync(join(to, 'bloggie/e2e/report'), { recursive: true, force: true })
+  addExample(to)
   return to
+}
+
+export function removeCopy(to) {
+  const scratch = dirname(to)
+  for (const name of readdirSync(scratch)) if (lstatSync(join(scratch, name)).isSymbolicLink()) unlinkSync(join(scratch, name))
+  rmSync(scratch, { recursive: true, force: true, maxRetries: 5 })
+}
+
+// The checks on the copy use the starter blog's example post, "How this blog works", and cite its source. A blog that
+// has removed that post gets it back in the copy, from the engine's template/, with its figure and the sources it
+// cites; the author's own files are not changed.
+const TEMPLATE = fileURLToPath(new URL('../template/', import.meta.url))
+function addExample(to) {
+  const post = 'src/pages/posts/how-this-blog-works'
+  if (!existsSync(join(to, post))) cpSync(join(TEMPLATE, post), join(to, post), { recursive: true })
+  // Its figure and the components the figure imports; a file the blog has already is kept.
+  for (const path of ['src/figures/attention-walk', 'src/figures/shared']) cpSync(join(TEMPLATE, path), join(to, path), { recursive: true, force: false })
+  const file = join(to, 'src/references.json')
+  const references = JSON.parse(readFileSync(file, 'utf8'))
+  const example = JSON.parse(readFileSync(join(TEMPLATE, 'src/references.json'), 'utf8'))
+  const missing = Object.keys(example).filter((key) => !(key in references))
+  if (missing.length) writeFileSync(file, `${JSON.stringify({ ...references, ...Object.fromEntries(missing.map((key) => [key, example[key]])) }, null, 2)}\n`)
 }
 
 export async function startDev(root, env = {}) {
@@ -49,9 +85,11 @@ export async function startDev(root, env = {}) {
   const dev = spawn(process.execPath, [join(root, 'node_modules/astro/bin/astro.mjs'), 'dev', '--ignore-lock', '--host', '127.0.0.1', '--port', String(port)], { cwd: root, env: { ...process.env, ...env }, stdio: ['ignore', 'pipe', 'pipe'] })
   let output = ''
   for (const stream of [dev.stdout, dev.stderr]) stream.on('data', (chunk) => { output += chunk })
-  const origin = `http://127.0.0.1:${port}`
+  const server = `http://127.0.0.1:${port}`
+  // origin: the site's root, at its base path (BASE_PATH, as /blog/), without the last slash, so a check opens `${origin}/posts/…`.
+  const origin = `${server}${(env.BASE_PATH ?? process.env.BASE_PATH ?? '/').replace(/\/$/, '')}`
   for (let i = 0; i < 150; i++) {
-    try { if ((await fetch(`${origin}/`)).status) return { dev, origin } } catch {}
+    try { if ((await fetch(`${server}/`)).status) return { dev, origin } } catch {}
     await sleep(200)
   }
   dev.kill()
@@ -946,6 +984,6 @@ export async function editorChecks({ check, launch, root }) {
   } finally {
     dev?.kill()
     await browser?.close()
-    rmSync(copy, { recursive: true, force: true, maxRetries: 5 })
+    removeCopy(copy)
   }
 }

@@ -120,6 +120,7 @@ const keyRoles = roles.filter((role) => frontmatter.roles?.includes(role.name))
     import catalog from '@/references.json'
     import { initCitations } from '../lib/citations.js'
     import { initToc } from '../lib/toc.js'
+    import { fitDisplayMath } from '../lib/fit-math.js'
 
     // What this script adds to the server's render of the post: the citations' numbers, previews and reference
     // list, and a faint # after each section heading that links to it. Under `npm run dev`, a save swaps the
@@ -128,6 +129,20 @@ const keyRoles = roles.filter((role) => frontmatter.roles?.includes(role.name))
     function enhance(doc) {
       initCitations({ catalog, root: doc.querySelector('main'), bibliography: doc.querySelector('[data-bibliography]') })
       addHeadingAnchors(doc)
+      labelTableCells(doc)
+    }
+
+    // On a phone the rows of a table in the text stack (site.css): each cell after the first then names its column, from
+    // the table's one header row. Not a table of numbers (.num-table), whose rows stay rows, nor a figure's own table.
+    function labelTableCells(doc) {
+      for (const table of doc.querySelectorAll('.wrap table')) {
+        if (table.closest('.num-table, .viz, astro-island') || table.tHead?.rows.length !== 1) continue
+        const names = [...table.tHead.rows[0].cells].map((th) => (th.colSpan === 1 ? th.textContent.trim() : null))
+        if (names.includes(null)) continue
+        for (const body of table.tBodies) {
+          for (const row of body.rows) [...row.cells].forEach((cell, k) => { if (k > 0 && names[k]) cell.dataset.label = names[k] })
+        }
+      }
     }
 
     // S opens the post's deck, when it has one (the byline's Slides link). Not while typing, and
@@ -166,6 +181,16 @@ const keyRoles = roles.filter((role) => frontmatter.roles?.includes(role.name))
 
     enhance(document)
     if (import.meta.env.DEV) document.addEventListener('live:render', (event) => enhance(event.detail))
+
+    // Display equations wider than the column are set smaller to fit (lib/fit-math.js): now, once the math fonts have
+    // loaded, on a resize, and after a live update has swapped the new render in.
+    const main = document.querySelector('main')
+    let fitFrame = 0
+    const fit = () => { cancelAnimationFrame(fitFrame); fitFrame = requestAnimationFrame(() => fitDisplayMath(main)) }
+    fit()
+    document.fonts?.ready.then(fit)
+    addEventListener('resize', fit)
+    if (import.meta.env.DEV) document.addEventListener('live:render', () => setTimeout(fit))
 
     // The table of contents, from the headings that enhance gave their anchors. A live update swaps the new render's
     // blocks in right after its live:render event, so the list is built again a moment later.

@@ -5,9 +5,9 @@
 // depend on any post the blog has, and still run in a new blog. Each check saves a file as an editor
 // would, waits for the page to show the save, and reads the page through the DevTools protocol. A second page
 // shows the other post, as when an agent works on one post while the author reads another.
-import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { copyProject, startDev } from './editor.js'
+import { copyProject, removeCopy, startDev } from './editor.js'
 
 const SECOND_SOURCE = { type: 'paper', title: 'A second source', authors: ['A. Author'], year: 2026, venue: 'e2e', url: 'https://example.com/' }
 
@@ -242,6 +242,6 @@ export async function liveChecks({ check, launch, root }) {
   } finally {
     dev?.kill()
     await browser?.close()
-    rmSync(copy, { recursive: true, force: true, maxRetries: 5 })
+    removeCopy(copy)
   }
 }

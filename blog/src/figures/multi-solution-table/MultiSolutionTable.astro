@@ -73,4 +73,20 @@ const fmt = (t, v) => (t.lowerIsBetter ? v.toFixed(1) : v.toFixed(2))
   tbody.cram th, tbody.cram td { background: color-mix(in srgb, var(--series-1) 10%, transparent); color: var(--text-primary); }
   tbody.cram td.n, tbody.cram td.none { color: var(--text-muted); }
   tbody.hand th, tbody.hand td { color: var(--text-muted); font-weight: 400; }
+  /* A phone: the site stacks a table's rows (bloggie/styles/site.css), but a number means nothing without its column,
+     so these stay rows, in smaller type, and the table scrolls sideways inside its card when it is still too wide.
+     :global(.wrap) outranks the site's .wrap rules. */
+  @media (max-width: 520px) {
+    :global(.wrap) .ms-fig { display: block; overflow-x: auto; }
+    :global(.wrap) .ms-fig table { display: table; width: max-content; margin: 0 auto; font-size: 0.72rem; }
+    :global(.wrap) .ms-fig thead { display: table-header-group; }
+    :global(.wrap) .ms-fig tbody { display: table-row-group; }
+    :global(.wrap) .ms-fig tr { display: table-row; }
+    :global(.wrap) .ms-fig :is(th, td) { display: table-cell; padding: 0.3rem 0.3rem; font-weight: inherit; border-bottom: 0; }
+    :global(.wrap) .ms-fig thead th { font-size: 0.66rem; font-weight: 600; border-bottom: 1px solid var(--axis); }
+    :global(.wrap) .ms-fig thead tr.group th.task { font-size: 0.72rem; }
+    :global(.wrap) .ms-fig tbody th { font-weight: 600; }
+    :global(.wrap) .ms-fig td.best { font-weight: 700; }
+    :global(.wrap) .ms-fig tbody.hand :is(th, td) { font-weight: 400; }
+  }
 </style>

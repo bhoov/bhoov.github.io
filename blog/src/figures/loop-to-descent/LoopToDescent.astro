@@ -14,7 +14,7 @@
 //   <span slot="descent">$...$</span>
 //   </LoopToDescent>
 //
-// The drawings are not copied. The drawing code of public/posts/cram/site-figures/ebm-explainer.js (all of it before
+// The drawings are not copied. The drawing code of src/figures/cram-site/site/ebm-explainer.js (all of it before
 // "// --- in each dropdown", where that file wires its drawings to the dropdowns on the page) is read at build time and
 // put in this slide's script, in a scope of its own, as the paper's social videos do (make-page.py). That file is not
 // changed, and a change to its drawings reaches this slide with the next build.
@@ -27,7 +27,7 @@ import lp from '../looping-problems/looping-problems.svg?raw'
 // energy) and its solution, which points at the descent's end (low energy).
 const { still: isStill = false, boards = false } = Astro.props
 
-const SOURCE = join(process.cwd(), 'public/posts/cram/site-figures/ebm-explainer.js')
+const SOURCE = join(process.cwd(), 'src/figures/cram-site/site/ebm-explainer.js')
 const full = readFileSync(SOURCE, 'utf8')
 const cut = full.indexOf('// --- in each dropdown')
 if (cut < 0) throw new Error(`LoopToDescent: no "// --- in each dropdown" in ${SOURCE}`)

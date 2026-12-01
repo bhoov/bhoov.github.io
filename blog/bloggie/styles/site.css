@@ -201,6 +201,15 @@ pre.astro-code code {
   font-size: inherit;
 }
 
+/* On a phone a code block's lines are long for the screen: smaller type, less padding, so fewer of them scroll. */
+@media (max-width: 520px) {
+  pre.astro-code {
+    margin-inline: -0.25rem;
+    padding: 0.9rem 1rem;
+    font-size: 0.78rem;
+  }
+}
+
 /* A table in a post. Code in a cell never wraps, so a line break shows only where the source has one;
    the first column (a name, a heading, a command) does not wrap either, and the rest wraps as prose.
    A table wider than the column scrolls sideways instead of breaking its code; a narrower one is centred on it. */
@@ -261,6 +270,26 @@ pre.astro-code code {
     padding-bottom: 0.1rem;
     border-bottom: 0;
     font-weight: 600;
+  }
+
+  /* A cell that names its column (data-label, from Post.astro): the column's name before the text, and one rule under
+     the row, not under each cell. */
+  .wrap td[data-label] {
+    padding-top: 0;
+    padding-bottom: 0.15rem;
+    border-bottom: 0;
+  }
+
+  .wrap td[data-label]:last-child {
+    padding-bottom: 0.6rem;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .wrap td[data-label]::before {
+    content: attr(data-label) ": ";
+    font-family: var(--sans);
+    font-size: 0.85em;
+    color: var(--text-muted);
   }
 }
 
@@ -639,17 +668,26 @@ blockquote {
 }
 
 @media (min-width: 75rem) {
+  /* The rail: one short line per section (lib/toc.js keeps --toc-rail's width as RAIL). It comes in once the reader
+     is past the post's header (.toc-active), and fades while a figure that reaches into the margin passes it. */
   .toc {
+    --toc-rail: 1.5rem;
     position: fixed;
     z-index: 5;
     top: 2.25rem;
-    right: calc(50% + 21rem + 2.5rem + var(--toc-offset, 0px));
+    left: calc(50% - var(--content-width) / 2 - 2.5rem - var(--toc-rail) - var(--toc-offset, 0px));
     display: flex;
     flex-direction: column;
     gap: 0.5rem;
-    width: min(15rem, calc(50% - 25rem));
+    width: var(--toc-rail);
     max-height: calc(100vh - 4.5rem);
-    transition: opacity 0.15s, visibility 0.15s;
+    transition: opacity 0.2s, visibility 0.2s;
+  }
+
+  .toc:not(.toc-active),
+  .toc-covered:not(:hover, :has(:focus-visible), .toc-open) {
+    opacity: 0;
+    visibility: hidden;
   }
 
   .toc-current {
@@ -659,16 +697,56 @@ blockquote {
   .toc-list {
     overflow-y: auto;
     overscroll-behavior: contain;
+    scrollbar-width: none;
   }
 
-  .toc-folded .toc-list,
-  .toc-covered {
-    opacity: 0;
-    visibility: hidden;
-  }
-
-  .toc-folded .toc-list {
+  .toc:not(:hover, :has(:focus-visible), .toc-open) :is(.toc-toolbar, .toc-h3) {
     display: none;
+  }
+
+  .toc:not(:hover, :has(:focus-visible), .toc-open) .toc-list a {
+    padding: 0.28rem 0;
+    border-left: 0;
+  }
+
+  /* Hidden from sight, not from a screen reader. */
+  .toc:not(:hover, :has(:focus-visible), .toc-open) .toc-text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .toc:not(:hover, :has(:focus-visible), .toc-open) .toc-list a::before {
+    content: "";
+    display: block;
+    width: 0.75rem;
+    height: 2px;
+    border-radius: 1px;
+    background: var(--axis);
+    transition: width 0.15s, background-color 0.15s;
+  }
+
+  .toc:not(:hover, :has(:focus-visible), .toc-open) .toc-read > a::before {
+    background: var(--text-muted);
+  }
+
+  .toc:not(:hover, :has(:focus-visible), .toc-open) .toc-section > a::before {
+    width: var(--toc-rail);
+    background: var(--text-primary);
+  }
+
+  /* The card: under the pointer, on keyboard focus, or opened with T. It opens from the rail's corner over the text. */
+  .toc:is(:hover, :has(:focus-visible), .toc-open) {
+    width: 17rem;
+    margin: -0.75rem 0 0 -0.75rem;
+    padding: 0.6rem 0.5rem 0.6rem 0.75rem;
+    border: 1px solid var(--rule);
+    border-radius: 8px;
+    background: var(--surface-1);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.12);
   }
 }
 
@@ -707,6 +785,12 @@ blockquote {
   .toc-action {
     width: 2.5rem;
     height: 2.5rem;
+  }
+
+  /* The bar names the section and nothing else: no "Contents" label, and no Home button (the page's top has links home). */
+  .toc-label,
+  .toc-action[aria-label="Home"] {
+    display: none;
   }
 
   .toc-current {
@@ -954,14 +1038,22 @@ figure {
   margin: 2rem auto 0.75rem;
 }
 
-/* A heading's anchor (Post.astro): a faint # after its text, clearer on hover; "Copied" once clicked. */
+/* A heading's anchor (Post.astro): a # after its text that shows under the pointer; "Copied" once clicked. A touch
+   screen has no pointer to show it, so there it takes no room, and a heading never wraps onto a line that holds only
+   its #. */
 .heading-anchor {
   position: relative;
   color: var(--text-muted);
   font-weight: 400;
   text-decoration: none;
-  opacity: 0.35;
+  opacity: 0;
   transition: opacity 0.15s;
+}
+
+@media (hover: none) {
+  .heading-anchor {
+    display: none;
+  }
 }
 :is(h2, h3, h4):hover > .heading-anchor,
 .heading-anchor:focus-visible {

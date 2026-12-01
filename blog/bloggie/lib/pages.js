@@ -22,9 +22,10 @@ export const isSubpage = (path) => path.includes('/')
 // scripts/export-posts.js), and a subpage is usually reached from its post.
 export const offersDownloads = (frontmatter, path) => frontmatter.downloads ?? !isSubpage(path)
 
-// The downloads' file names, beside the page: named after the last part of its path. `pdf` is the page as a PDF and
-// `slidesPdf` its deck as one (scripts/export/pdf.js).
+// The downloads' file names, beside the page: named after the last part of its path. `pdf` is the page as a PDF,
+// `slidesPdf` its deck as one (scripts/export/pdf.js), and `deck` its deck as one HTML file that opens from disk
+// (scripts/export/index.js exportDeck; the deck's own Download button, layouts/Slides.astro).
 export function downloadNames(path) {
   const name = path.split('/').at(-1)
-  return { page: `${name}.html`, agent: `${name}-agent.html`, pdf: `${name}.pdf`, slidesPdf: `${name}-slides.pdf` }
+  return { page: `${name}.html`, agent: `${name}-agent.html`, pdf: `${name}.pdf`, slidesPdf: `${name}-slides.pdf`, deck: `${name}-slides.html` }
 }

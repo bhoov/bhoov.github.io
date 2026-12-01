@@ -1,12 +1,12 @@
 // Writes the CRAM deck's picture of a Maze-Unique maze beside a Maze-Hard maze (src/pages/posts/cram/media/
 // maze-unique-vs-hard.svg), each with its labeled path, from the test puzzles the post's puzzle figures use
-// (public/posts/cram/site-figures/puzzles/maze.json and maze-hard.json; tokens: 0 wall, 1 open, 2 start S, 3 goal G;
+// (src/figures/cram-site/site/puzzles/maze.json and maze-hard.json; tokens: 0 wall, 1 open, 2 start S, 3 goal G;
 // path: 1 on the labeled path). Maze-Unique has one path from S to G; Maze-Hard has loops, and its label is one
 // shortest path.
 // Run from the blog: node src/figures/maze-compare/make-svg.mjs [unique pool index] [hard pool index]
 import { readFileSync, writeFileSync } from 'node:fs'
 
-const DATA = 'public/posts/cram/site-figures/puzzles'
+const DATA = 'src/figures/cram-site/site/puzzles'
 const OUT = 'src/pages/posts/cram/media/maze-unique-vs-hard.svg'
 const [ui = 0, hi = 0] = process.argv.slice(2).map(Number)
 const unique = JSON.parse(readFileSync(`${DATA}/maze.json`, 'utf8')).pool[ui]

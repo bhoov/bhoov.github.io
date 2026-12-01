@@ -22,4 +22,11 @@ export async function exportPost({ out, path, slug, site, base }) {
   }
 }
 
+// The deck of the page at `path` as one HTML file that opens from disk with no internet: its slides, figures, videos,
+// fonts and notes (the deck's Download button, layouts/Slides.astro). `out` and `path` as for exportPost.
+export async function exportDeck({ out, path, site, base }) {
+  const html = readFileSync(join(out, 'posts', path, 'slides', 'index.html'), 'utf8')
+  return interactivePage(html, { out, site, base, pageUrl: `posts/${path}/slides/`, standalone: true })
+}
+
 export { downloadNames } from '../../lib/pages.js'
