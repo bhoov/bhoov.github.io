@@ -1,0 +1,1 @@
+var e=document.querySelector(`.site-header`);if(e){let t=scrollY,n=0,r=()=>{n=0;let r=scrollY;r<e.offsetHeight?delete e.dataset.away:r>t+6?e.dataset.away=``:r<t-6&&delete e.dataset.away,(Math.abs(r-t)>6||r<e.offsetHeight)&&(t=r)};addEventListener(`scroll`,()=>{n||=requestAnimationFrame(r)},{passive:!0}),e.addEventListener(`focusin`,()=>delete e.dataset.away)}
