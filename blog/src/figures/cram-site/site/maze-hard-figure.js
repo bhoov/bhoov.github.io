@@ -17,9 +17,11 @@
 //
 // State for checks, on .mh-fig: data-mh-state (idle | playing | done) and the class mh-live once the script runs it.
 
-// Version of the files loaded with this script; tools/check-cram-puzzles.mjs checks it (the hash of the engine, worker,
-// drawing module and data files, as puzzles-figure.js's VERSION)
-const VERSION = '92ad0df380'
+// bhoov.com/blog change: the drawing module, the engine and the data are imported, so that the build bundles them (the
+// site loads them by URL, with a version query) and the deck's offline download, one HTML file, can hold them.
+import * as Draw from './puzzles-draw.js'
+import * as Engine from './puzzles-engine.js'
+import mazeHardData from './puzzles/maze-hard.json'
 const SETTLE_SECONDS = 1.6 // the hidden layer's settle, played back
 const HOLD_SECONDS = 0.35 // a short rest between the phases
 const TAIL = 0.3 // each phase's plot runs on past its stop by this share of its steps, at the same rate: the state rests at its fixed point
@@ -29,8 +31,7 @@ const STILL_SECONDS = 0.6
 const SHUFFLE_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h3.5c2 0 3.2.9 4.3 2.5l2.4 5c1.1 1.6 2.3 2.5 4.3 2.5H21"/><path d="M18.5 14.5 21 17l-2.5 2.5"/><path d="M3 17h3.5c1.3 0 2.3-.4 3.1-1.1"/><path d="M14.4 8.1c.8-.7 1.8-1.1 3.1-1.1H21"/><path d="M18.5 4.5 21 7l-2.5 2.5"/></svg>'
 
 async function init(root) {
-  const base = new URL('.', import.meta.url)
-  const D = await import(new URL(`puzzles-draw.js?v=${VERSION}`, base).href)
+  const D = Draw
   const fig = root.querySelector('.mh-fig')
   const status = fig.querySelector('.mh-status')
   const playBtn = fig.querySelector('.mh-play')
@@ -197,10 +198,7 @@ async function init(root) {
   }
 
   async function load() {
-    const [json, eng] = await Promise.all([
-      fetch(new URL(`puzzles/maze-hard.json?v=${VERSION}`, base)).then((r) => { if (!r.ok) throw new Error(r.status); return r.json() }),
-      import(new URL(`puzzles-engine.js?v=${VERSION}`, base).href),
-    ])
+    const [json, eng] = [mazeHardData, Engine]
     data = json; E = eng; model = E.build(json)
     enhance()
     setState('ready')

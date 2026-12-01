@@ -442,7 +442,8 @@
 }
 
 .deck-nav button,
-.deck-nav .deck-exit {
+.deck-nav .deck-exit,
+.deck-nav .deck-download {
   font: inherit;
   min-width: 28px;
   height: 26px;
@@ -743,8 +744,9 @@
   max-width: none;
 }
 
-/* The exit link reads as one of the nav buttons. */
-.deck-nav .deck-exit {
+/* The exit link and the Download link read as nav buttons. */
+.deck-nav .deck-exit,
+.deck-nav .deck-download {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -765,6 +767,7 @@
 
 .presenter-mode .deck-present,
 .presenter-mode .deck-exit,
+.presenter-mode .deck-download,
 .presenter-mode [data-deck="presenter"] {
   display: none;
 }
@@ -784,6 +787,18 @@
    and the nav only while the mouse is at the bottom of the screen (bloggie/lib/slides.js). */
 .is-fullscreen .deck-viewport {
   inset: 0;
+}
+
+/* A screen that is not 16:9 (a 16:10 laptop, say): the stage stays 1600×900, centered, and the bands around it take the
+   background of the slide on it (--deck-bleed, set by lib/slides.js), with no outline, so the slide reads edge to edge.
+   The layout keeps to the stage, so a slide looks the same on every screen. */
+.is-fullscreen.slides-body,
+.is-fullscreen .deck-viewport {
+  background: var(--deck-bleed, var(--surface-1));
+}
+
+.is-fullscreen .deck {
+  box-shadow: none;
 }
 
 .is-fullscreen .deck-nav {

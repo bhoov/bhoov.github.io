@@ -7,8 +7,9 @@
 // .underline-part elements (or itself) at click k. Everything numbered k changes on the same click.
 //
 // Keys: → / Space / PageDown next · ← / PageUp previous · Home / End · F fullscreen ·
-// N notes · P speaker view · Esc back to the post (from the speaker view: close it). Keys typed into a figure's controls (sliders, buttons, a
-// scrubber) stay with the figure. The position is in the URL hash (#3.2 = slide 3,
+// N notes · P speaker view · Esc back to the post (from the speaker view: close it). → ← Space PageDown PageUp always
+// move the deck, even when a figure's button, slider or video has the focus; only a text field keeps them. Other keys
+// typed into a figure's controls stay with the figure. The position is in the URL hash (#3.2 = slide 3,
 // two steps shown), so a reload or a shared link keeps it. A presenter window (?presenter)
 // shows the notes, the next slide's title and a clock, and follows the same position.
 // The change from one slide to another is animated as the deck's data-transition says (front matter
@@ -103,6 +104,7 @@ export function initDeck(deck) {
   const YOUTUBE_PAUSE = JSON.stringify({ event: 'command', func: 'pauseVideo', args: [] })
   let index = 0
   let step = 0
+  let speakerWindow = null // the speaker view this window opened
 
   const parseHash = () => {
     const [i, s] = location.hash.slice(1).split('.').map(Number)
@@ -148,6 +150,14 @@ export function initDeck(deck) {
     v.play().catch(() => { v.muted = true; v.play().catch(() => {}) })
   })
 
+  // Full screen: the screen around the 16:9 stage takes the background of the slide on it (slides.css, .is-fullscreen),
+  // so a screen of another shape, such as a 16:10 laptop, shows the slide edge to edge, its content in the stage.
+  const bleed = () => {
+    const own = getComputedStyle(slides[index]).backgroundColor
+    const color = own && own !== 'transparent' && own !== 'rgba(0, 0, 0, 0)' ? own : getComputedStyle(deck).backgroundColor
+    document.body.style.setProperty('--deck-bleed', color)
+  }
+
   let animated = false // the first show, at load, has no animation
   function show(i, s, { broadcast = true, still = false } = {}) {
     const was = index
@@ -177,12 +187,18 @@ export function initDeck(deck) {
     if (animated && !still) animate(was, index)
     animated = true
     if (!arriving) applySteps(slides[index], steps, step)
+    bleed()
     count.textContent = `${index + 1} / ${slides.length}`
     progress.style.width = `${(100 * (index + (steps.length ? step / steps.length : 1))) / slides.length}%`
     notesPanel.innerHTML = notesOf(slides[index])
     if (presenter) renderPresenter()
     history.replaceState(null, '', `#${index + 1}${step ? `.${step}` : ''}`)
-    if (broadcast) channel?.postMessage({ index, step })
+    if (broadcast) {
+      channel?.postMessage({ index, step })
+      for (const other of [speakerWindow, window.opener]) {
+        try { if (other && !other.closed) other.postMessage({ deckPosition: { index, step } }, '*') } catch {}
+      }
+    }
   }
 
   // A slide marked data-skip (skip=true in its tag; the slide editor's right-click menu sets it) is passed over by → and
@@ -258,6 +274,7 @@ export function initDeck(deck) {
   document.addEventListener('fullscreenchange', () => {
     const full = !!document.fullscreenElement
     document.body.classList.toggle('is-fullscreen', full)
+    bleed()
     document.body.classList.remove('chrome-visible')
     if (presentButton) presentButton.textContent = full ? 'Exit full screen' : '▶ Present'
     if (exitLink) exitLink.title = full ? 'Leave full screen (Esc)' : 'Back to the post (Esc)'
@@ -272,6 +289,30 @@ export function initDeck(deck) {
       navTimer = setTimeout(hideNav, 3000)
     } else if (document.body.classList.contains('chrome-visible')) navTimer = setTimeout(hideNav, 400)
   })
+  // The keys that move the deck (→ ← Space PageDown PageUp) always move it, whatever has the focus: a figure's button,
+  // slider, scrubber or video, which a click on it focuses, does not keep them, so a demo can never stop the talk. The
+  // deck takes them first, in the capture phase on the window, before any figure's own key handler sees them, and
+  // cancels their default (Space would click a focused button, an arrow move a slider). Only typing keeps them: a text
+  // field, a select, an editable block. While the slide editor is on (npm run dev), the editor's keys come first, and the
+  // handler below handles these keys as it does the others.
+  const MOVES = { ArrowRight: 'next', PageDown: 'next', ' ': 'next', ArrowLeft: 'prev', PageUp: 'prev' }
+  const TYPING = 'textarea, select, [contenteditable]:not([contenteditable="false"]), input:not([type="range"], [type="checkbox"], [type="radio"], [type="button"], [type="submit"], [type="reset"], [type="color"])'
+  const moves = (event) => !event.metaKey && !event.ctrlKey && !event.altKey && MOVES[event.key] &&
+    !(event.target instanceof Element && event.target.closest(TYPING)) && !document.body.classList.contains('se-on')
+  window.addEventListener('keydown', (event) => {
+    if (!moves(event)) return
+    event.preventDefault()
+    event.stopImmediatePropagation()
+    if (MOVES[event.key] === 'next') next()
+    else prev()
+  }, true)
+  // A focused button clicks when Space comes up: that is the deck's key too.
+  window.addEventListener('keyup', (event) => {
+    if (!moves(event)) return
+    event.preventDefault()
+    event.stopImmediatePropagation()
+  }, true)
+
   document.addEventListener('keydown', (event) => {
     if (event.metaKey || event.ctrlKey || event.altKey) return
     // Esc leaves the deck from anywhere except a text field or an open select.
@@ -317,7 +358,7 @@ export function initDeck(deck) {
     if (presenter) return
     const url = new URL(location.href)
     url.searchParams.set('presenter', '')
-    window.open(url, 'deck-presenter', 'width=1400,height=900')
+    speakerWindow = window.open(url, 'deck-presenter', 'width=1400,height=900')
   }
   // Esc in the speaker view: close it if the deck opened it; if it was loaded on its own, turn
   // it into the plain deck in place.
@@ -333,7 +374,17 @@ export function initDeck(deck) {
     history.replaceState(null, '', url)
   }
 
-  channel?.addEventListener('message', ({ data }) => show(data.index, data.step, { broadcast: false }))
+  // The other window's position: from the BroadcastChannel, or as a message from the window that opened this one or that
+  // this one opened (a deck opened from disk, the offline download, may have no channel between its windows). The same
+  // position can come both ways; the second does nothing.
+  const follow = (position) => {
+    if (!position || !Number.isInteger(position.index) || !Number.isInteger(position.step)) return
+    if (position.index !== index || position.step !== step) show(position.index, position.step, { broadcast: false })
+  }
+  channel?.addEventListener('message', ({ data }) => follow(data))
+  addEventListener('message', ({ data, source }) => {
+    if (source && (source === speakerWindow || source === window.opener)) follow(data?.deckPosition)
+  })
 
   // Presenter view: the stage on the left, the notes, next title and a clock on the right.
   let presenterPanel = null

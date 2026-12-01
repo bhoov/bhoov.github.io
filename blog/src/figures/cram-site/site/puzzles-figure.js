@@ -15,9 +15,17 @@
 // State for checks, on .pz-fig: data-pz-state (idle | playing | done) and data-pz-sequence (Play is running); on each .pz-panel: data-pz-status
 // (loading | ready | searching | playing | paused | solved | failed).
 
-// Version of the files this script loads (worker, engine, data); tools/check-cram-puzzles.mjs checks that it is the
-// hash of their contents, so that a changed file is never taken from a stale cache.
-const VERSION = '92ad0df380'
+// bhoov.com/blog change: the drawing module, the engine, the worker and the four data files are imported, so that the
+// build bundles them (the site loads them by URL, with a version query). The deck's offline download, one HTML file
+// opened from disk, can then hold them: a page opened from disk can fetch no file and start no worker from a file.
+import * as Draw from './puzzles-draw.js'
+import * as Engine from './puzzles-engine.js'
+import PuzzlesWorker from './puzzles-worker.js?worker&inline'
+import sudokuData from './puzzles/sudoku.json'
+import mazeData from './puzzles/maze.json'
+import nqueensData from './puzzles/nqueens.json'
+import coloringData from './puzzles/coloring.json'
+const DATA = { sudoku: sudokuData, maze: mazeData, nqueens: nqueensData, coloring: coloringData }
 const TASKS = ['sudoku', 'maze', 'nqueens', 'coloring']
 const SECONDS = { sudoku: 2.5, maze: 2.5, nqueens: 3, coloring: 3 } // the length of a playback, at most (author: Sudoku and maze fast)
 const STEP_SECONDS = 0.35 // and at most this long per update shown (short searches)
@@ -75,15 +83,10 @@ function init(root) {
     return cache.get(key)
   }
   async function start() {
-    const base = new URL('.', import.meta.url)
-    const [files, eng] = await Promise.all([
-      Promise.all(TASKS.map((t) => fetch(new URL(`puzzles/${t}.json?v=${VERSION}`, base)).then((r) => { if (!r.ok) throw new Error(r.status); return r.json() }))),
-      import(new URL(`puzzles-engine.js?v=${VERSION}`, base).href),
-    ])
-    engine = eng
-    data = Object.fromEntries(TASKS.map((t, k) => [t, files[k]]))
+    engine = Engine // bhoov.com/blog change: imported (above), not loaded by URL
+    data = Object.fromEntries(TASKS.map((t) => [t, DATA[t]]))
     try {
-      worker = new Worker(new URL(`puzzles-worker.js?v=${VERSION}`, base), { type: 'module' })
+      worker = new PuzzlesWorker()
       worker.onmessage = ({ data: m }) => {
         const w = waiting.get(m.key)
         if (!w) return
@@ -431,7 +434,7 @@ document.querySelector('#fig-puzzles .pz-more')?.addEventListener('click', scrol
 
 const root = document.getElementById('fig-puzzles')
 if (root) {
-  Promise.all([document.fonts?.ready, import(new URL(`puzzles-draw.js?v=${VERSION}`, import.meta.url).href)]).then(([, D]) => {
+  Promise.all([document.fonts?.ready, Draw]).then(([, D]) => {
     ({ fmt, reduced, phone, rgba, readColours, fit, text, drawSudoku, drawMaze, drawQueens, drawGraph, energyPlot } = D)
     init(root)
   }).catch((e) => console.error('puzzles figure:', e)) // the still stays

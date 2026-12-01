@@ -1,12 +1,40 @@
-# - name: Dezhi Fang
-#   date: "Spr. 2018 —"
-#   degree: "B.S. in Computer Science, Georgia Institute of Technology"
-#   description: "Interactive visual motif discovery"
+# Mentees, shown in the CV's Mentoring section (src/components/cv/CVMentorEntry.astro), in this order.
+# Each line of the entry: the name (linked to `url`, or else to the name's url in people.yaml) and `date`;
+# then `from` (the mentee's position while I mentored them) and, once they have moved on, `to` (their next position);
+# then `awards`, if any. Every field but `name` is optional.
+#
+# - name: Jane Doe
+#   date: "Aug. 2022 — May 2024"
+#   from: "CS Undergraduate, Georgia Tech"
+#   to: "CS PhD, Stanford"
 #   awards:
-#     - "Outstanding Undergraduate Researcher, College of Computing, Georgia Institute of Technology"
-#     - "Faculty Materials, Supplies, and Travel Grants for Undergraduate Research"
-#     - "Awarded President's Undergraduate Research Travel Award"
-#   now-position: Software Development Engineer
-#   now-institution: Airbnb
-#   now-institution-url: https://www.airbnb.com
-#   url: https://cv.andyfang.me/
+#     - "Outstanding Senior Award (2024)"
+
+- name: Alec Helbling
+  from: "ML PhD, Georgia Tech"
+
+- name: Bao Pham
+  from: "CS PhD, RPI"
+
+- name: Adrian Rodriguez
+  from: "CS Undergraduate, UT Dallas"
+
+- name: Bharat Runwal
+  url: https://bharat-runwal.github.io/
+  from: "Research Engineer, IBM Research"
+
+- name: Bishwajit Saha
+
+- name: Aeree Cho
+  from: "PhD, Georgia Tech"
+
+- name: Mansi Phute
+  url: https://mphute.github.io/
+  from: "CS PhD, Georgia Tech"
+
+- name: Grace Kim
+  from: "CS BS/MS, Georgia Tech"
+
+- name: Matthew Hull
+  url: https://matthewdhull.github.io/
+  from: "ML PhD, Georgia Tech"

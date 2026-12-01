@@ -5,6 +5,7 @@
 import Base from './Base.astro'
 import '../styles/slides.css'
 import { TRANSITIONS } from '../lib/slide-headings.js'
+import { downloadNames, pagePath } from '../lib/pages.js'
 
 const { frontmatter, file } = Astro.props
 // The deck's post: the page one level up (…/<slug>/slides/ -> …/<slug>/). Esc returns to it.
@@ -13,6 +14,11 @@ const postHref = Astro.url.pathname.replace(/slides(\.html|\/)?$/, '')
 // slide's own transition=… overrides it for the change into that slide.
 const transition = frontmatter.transition ?? 'none'
 if (!TRANSITIONS.includes(transition)) throw new Error(`${file}: unknown transition "${transition}" (one of ${TRANSITIONS.join(', ')})`)
+// Download: the deck as one HTML file that opens from disk with no internet (slides, figures, videos, fonts and notes;
+// scripts/export-posts.js writes it beside the post, as <slug>-slides.html). Front matter `download: false` leaves it out.
+// The file itself has no Download button (scripts/export/common.js siteLinks removes [data-deck-download]).
+const path = pagePath(postHref, import.meta.env.BASE_URL)
+const download = frontmatter.download !== false && path ? downloadNames(path).deck : null
 ---
 <Base title={frontmatter.title} description={frontmatter.description} bodyClass="slides-body">
   <div class="deck-viewport">
@@ -26,6 +32,7 @@ if (!TRANSITIONS.includes(transition)) throw new Error(`${file}: unknown transit
     <button type="button" data-deck="next" aria-label="Next">›</button>
     <button type="button" data-deck="notes" aria-label="Toggle speaker notes" title="Notes (N)">✎</button>
     <button type="button" class="deck-text" data-deck="presenter" title="Speaker view: notes, what comes next and a clock, in a second window (P)">Speaker view</button>
+    {download && <a class="deck-text deck-download" data-deck-download href={`${postHref}${download}`} download={download} title="Download the deck as one HTML file that opens from disk with no internet: slides, figures, videos and notes">Download</a>}
     <button type="button" class="deck-text deck-present" data-deck="present" title="Present to the room: full screen (F)">▶ Present</button>
     <a class="deck-exit" data-deck="exit" href={postHref} aria-label="Back to the post" title="Back to the post (Esc)">✕</a>
   </nav>

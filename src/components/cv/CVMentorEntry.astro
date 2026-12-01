@@ -1,0 +1,63 @@
+---
+/**
+ * One mentee in the CV's Mentoring section (_data/mentoring.yaml): the name and dates, then the position while mentored
+ * and, once they have moved on, the next one after an arrow, then any awards. Every field but `name` is optional.
+ */
+import Icon from "../Icon.astro";
+
+interface Props {
+  mentee: { name: string; url?: string; date?: string; from?: string; to?: string; awards?: string[] };
+  directory: Record<string, any>; // _data/people.yaml
+}
+const { mentee, directory } = Astro.props;
+const url = mentee.url ?? directory[mentee.name]?.url;
+---
+
+<div class="cv-entry">
+  <div class="cv-title">{url ? <a href={url} target="_blank" rel="noreferrer">{mentee.name}</a> : mentee.name}</div>
+  {mentee.date && <div class="cv-date">{mentee.date}</div>}
+  {
+    mentee.from && (
+      <div class="path">
+        {mentee.from}
+        {mentee.to && (
+          <>
+            <span class="arrow" aria-label="then">→</span>
+            {mentee.to}
+          </>
+        )}
+      </div>
+    )
+  }
+  {
+    mentee.awards?.length && (
+      <div class="awards">
+        <Icon name="mdi-trophy-outline" />
+        {mentee.awards.join(", ")}
+      </div>
+    )
+  }
+</div>
+
+<style>
+  .path,
+  .awards {
+    grid-column: 1 / 3;
+    font-size: 0.875rem;
+    line-height: 1.35rem;
+  }
+  .path {
+    color: var(--text-secondary);
+  }
+  .arrow {
+    margin: 0 0.4rem;
+    color: color-mix(in srgb, var(--rose-900) 70%, transparent);
+    font-size: 1.1em;
+  }
+  .awards {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    color: var(--text-muted);
+  }
+</style>

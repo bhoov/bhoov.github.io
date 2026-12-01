@@ -112,10 +112,28 @@ const DECK_IN_FRAME = `(() => {
   }, true)
 })()`
 
+// Vite builds a dynamic import() in a page's own code (not an island's) as a call to a helper that first preloads the
+// built files the imported module needs, which a list, __vite__mapDeps, names by URL. The download bundles those
+// files into its one script and has no URLs: the list becomes empty, and the helper only imports.
+const VITE_DEPS = /const __vite__mapDeps=\(i,m=__vite__mapDeps,d=\(m\.f\|\|\(m\.f=\[[^\]]*\]\)\)\)=>i\.map\(i=>d\[i\]\);/
+const noPreload = {
+  name: 'no-vite-preload',
+  setup(build) {
+    build.onLoad({ filter: /\.js$/ }, ({ path }) => {
+      const code = readFileSync(path, 'utf8')
+      if (!code.includes('__vite__mapDeps')) return undefined
+      if (!VITE_DEPS.test(code)) throw new Error(`export: ${path} lists files to preload in a form this export does not know; Vite changed __vite__mapDeps`)
+      return { contents: code.replace(VITE_DEPS, 'const __vite__mapDeps=()=>[];'), loader: 'js' }
+    })
+  },
+}
+
 // `out` is the build's output directory; `site` the site's URL, for links back to it, and `pageUrl` the page's URL path
 // under the base, against which its relative links resolve (see siteLinks).
 // `deck` is the post's deck, already exported with `inFrame: true`, to carry inside this page.
-export async function interactivePage(html, { out = defaultDist, site, base, pageUrl, deck, inFrame = false } = {}) {
+// `standalone`: the page is a deck exported on its own (exportDeck, the deck's Download button), a file to present
+// from with no internet: it has no post to go back to, so Esc only closes the notes, and the ✕ is gone.
+export async function interactivePage(html, { out = defaultDist, site, base, pageUrl, deck, inFrame = false, standalone = false } = {}) {
   const asset = (url) => distAsset(url, out)
   const tree = fromHtml(html)
   siteLinks(tree, { site, base, pageUrl })
@@ -160,7 +178,8 @@ export async function interactivePage(html, { out = defaultDist, site, base, pag
       // a page opened from disk too.
       if (p.props) p.props = p.props.replace(/"([^"]*_astro\/[^"]+)"/g, (all, url) => (asset(url) ? JSON.stringify(dataUri(asset(url))) : all))
     }
-    if (inFrame && node.tagName === 'main' && p.dataPost !== undefined) delete p.dataPost
+    if ((inFrame || standalone) && node.tagName === 'main' && p.dataPost !== undefined) delete p.dataPost
+    if (standalone && p.dataDeck === 'exit') { parent.children.splice(index, 1); return [SKIP, index] }
     if (inFrame && p.dataDeck === 'presenter') p.hidden = true
     if (deck && node.tagName === 'a' && p.dataSlidesLink !== undefined) p.href = '#slides'
     // A video: the post keeps its bytes; the deck in the frame borrows them by file name.
@@ -181,7 +200,7 @@ export async function interactivePage(html, { out = defaultDist, site, base, pag
   const entry = [...effects, ...imports, `window.__resolvePostModules({ ${table.join(', ')} })`].join('\n')
   const bundle = await build({
     stdin: { contents: entry, resolveDir: dirname(sideEffects[0] ?? [...modules.keys()][0] ?? '.'), loader: 'js' },
-    bundle: true, format: 'esm', minify: true, write: false, target: 'es2022', logLevel: 'silent',
+    bundle: true, format: 'esm', minify: true, write: false, target: 'es2022', logLevel: 'silent', plugins: [noPreload],
   })
   const script = bundle.outputFiles[0].text.replace(/<\/script/gi, '<\\/script')
   head.children.unshift(element('script', {}, MODULE_TABLE))

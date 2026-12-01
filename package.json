@@ -9,6 +9,7 @@
   },
   "scripts": {
     "dev": "astro dev",
+    "stop": "astro dev stop",
     "build": "astro build && npm run build-blog && puppeteer browsers install chrome && node scripts/print-cv.mjs",
     "build-blog": "npm --prefix blog run build && rm -rf build/blog && cp -r blog/dist build/blog",
     "print-cv": "puppeteer browsers install chrome && node scripts/print-cv.mjs",

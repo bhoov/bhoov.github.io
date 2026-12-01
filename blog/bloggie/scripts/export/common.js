@@ -48,10 +48,11 @@ export const hasClass = (node, name) => (node.properties?.className || []).inclu
 // the deployed site, src/site.js `url`, so it works from a downloaded file when the reader is online.
 // `base` is the base path the page was built with (BASE_PATH, as in astro.config.mjs). `pageUrl`, the page's own
 // URL path under the base ('posts/<path>/'), makes a relative link (`../other-post/`, `./subpage/`) one to the
-// deployed site too; without it, relative links stay as they are. The download control is removed.
+// deployed site too; without it, relative links stay as they are. The download control and a deck's Download button
+// are removed: a download offers no download.
 export function siteLinks(tree, { site = siteUrl, base = process.env.BASE_PATH || '/', pageUrl = null } = {}) {
   visit(tree, 'element', (node, index, parent) => {
-    if (node.properties?.dataDownload !== undefined) {
+    if (node.properties?.dataDownload !== undefined || node.properties?.dataDeckDownload !== undefined) {
       parent.children.splice(index, 1)
       return [SKIP, index]
     }

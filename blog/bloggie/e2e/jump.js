@@ -4,11 +4,11 @@
 // their own, so that they do not depend on the blog's posts. Each check clicks with real mouse input, reads the answer
 // the page gets from the dev server (a fetch, recorded in the page), and compares the line and column it names with
 // the file on disk. The dev server runs with JUMP_TO_SOURCE=remote and then local: it opens no file in a VS Code window
-// itself, and the page opens a vscode:// link, which the browser records. If the blog has the example post, every
-// word of it is clicked as well.
+// itself, and the page opens a vscode:// link, which the browser records. Every word of the example post is clicked as
+// well (the copy has it even when the blog does not: bloggie/e2e/editor.js).
 import { readdirSync, readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs'
 import { join } from 'node:path'
-import { copyProject, startDev } from './editor.js'
+import { copyProject, removeCopy, startDev } from './editor.js'
 
 const LABEL = 'jump to source'
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
@@ -346,6 +346,7 @@ export async function jumpChecks({ check, launch, root }) {
   } finally {
     dev?.kill()
     await browser?.close()
+    removeCopy(copy)
   }
 
   // `npm run build` writes no source positions.

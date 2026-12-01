@@ -4,10 +4,13 @@
 // (changes marked "bhoov.com/blog change": ebm-explainer.js sizes its canvases so that a slide can enlarge them, and
 // puzzles-figure.js plays on the deck's clicks):
 //   <name>.html, <name>.css            here, in src/figures/cram-site/ (the CSS with .dm-a-body renamed to .wrap)
-//   <name>.js and the files it loads   public/posts/cram/site-figures/ (served as they are: the scripts find their
-//                                      worker, engine and data next to themselves, by import.meta.url)
+//   <name>.js and the files it loads   here, in site/ (bhoov.com/blog change: the site serves them as files, and a
+//                                      script loads its worker, engine and data by URL; here each script imports them,
+//                                      so that the build bundles them, and the deck's offline download, one HTML file
+//                                      opened from disk, holds them)
+//   the stills the markup shows        public/posts/cram/site-figures/
 // This component puts the figure's markup in the page and loads its script once the figure comes within 1200px of the
-// viewport, as the site does. cram-site.css gives the figures the site's palette and card.
+// viewport, as the site does (site/load.js). cram-site.css gives the figures the site's palette and card.
 //
 //   <SiteFigure name="speed-figure" />
 //
@@ -19,6 +22,9 @@
 // its drawings start over each time their slide is shown. `part` (1 or 2) shows one row of a dropdown, its drawing
 // only, large; the slide's title says what it shows. A dropdown can so be on two slides, so on a slide it has no id. A deck stacks its slides and hides all but one, which an
 // IntersectionObserver cannot see, so the script loads at once instead of when the figure nears the viewport.
+// In a post, `part` shows one row of a dropdown as a figure that is always open: its drawing only, with no summary to
+// click; the post's text says what it shows. part="all" shows every row's drawing, side by side, each under its entry
+// of `labels` (optional). ebm-explainer.js plays an open dropdown's drawings while they are on screen.
 // `steps` (a number) gives the figure that many clicks on its slide: hidden .cram-step elements beside the figure, which
 // the deck (bloggie/lib/slides.js) marks .shown one click at a time, and the figure's script watches. puzzles-figure
 // takes steps={1}: one click plays the puzzles one at a time with the energy plot; steps={2} first plays all four at once.
@@ -28,9 +34,10 @@ import './ebm-explainer.css'
 import './puzzles-figure.css'
 import './maze-hard-figure.css'
 
-const { name, medium = 'blog', part, steps = 0 } = Astro.props
+const { name, medium = 'blog', part, steps = 0, labels = [] } = Astro.props
 const slide = medium === 'slide'
-const SCRIPTS = { 'speed-figure': 'speed-figure.js', 'ebm-explainer': 'ebm-explainer.js', 'ebm-training': 'ebm-explainer.js', 'puzzles-figure': 'puzzles-figure.js', 'maze-hard-figure': 'maze-hard-figure.js' }
+// The script of each figure: a key of site/load.js's SCRIPTS.
+const SCRIPTS = { 'speed-figure': 'speed-figure', 'ebm-explainer': 'ebm-explainer', 'ebm-training': 'ebm-explainer', 'puzzles-figure': 'puzzles-figure', 'maze-hard-figure': 'maze-hard-figure' }
 const fragments = import.meta.glob('./*.html', { query: '?raw', import: 'default', eager: true })
 const source = fragments[`./${name}.html`]
 if (source === undefined) throw new Error(`SiteFigure: no src/figures/cram-site/${name}.html`)
@@ -42,22 +49,14 @@ const explainer = html.startsWith('<details')
 if (slide && explainer) html = html.replace(/<details class="cram-explainer" id="[^"]*"/, '<details open class="cram-explainer"')
 // A deck has none of the post's ids, so on a slide an in-page link keeps its text and loses its target.
 if (slide) html = html.replace(/<a href="#[^"]*">([\s\S]*?)<\/a>/g, '$1')
+if (!slide && explainer && part) {
+  html = html.replace(/^<details class="cram-explainer"/, `<details open class="cram-explainer" data-part="${part}"`)
+  let row = 0
+  html = html.replace(/<li class="ex-row">/g, (tag) => (labels[row] === undefined ? tag : `${tag}<p class="ex-label">${labels[row++]}</p>`))
+}
 const key = slide && explainer ? `${name}-${part ?? 'all'}-${Math.random().toString(36).slice(2, 8)}` : undefined
 const id = /\bid="([^"]+)"/.exec(html)?.[1]
-const script = SCRIPTS[name] && `${assets}${SCRIPTS[name]}`
-const loader = script && `{
-  const el = document.getElementById(${JSON.stringify(id)})
-  const load = () => import(${JSON.stringify(script)})
-  if (${slide} || !el || !('IntersectionObserver' in window)) load()
-  else {
-    const near = new IntersectionObserver((entries) => {
-      if (!entries.some((entry) => entry.isIntersecting)) return
-      near.disconnect()
-      load()
-    }, { rootMargin: '1200px' })
-    near.observe(el)
-  }
-}`
+const script = SCRIPTS[name]
 // A dropdown's drawings play from the start on its toggle event (ebm-explainer.js); on a slide, send it when the slide is shown.
 const restart = key && `{
   const details = document.querySelector('[data-cram-slide="${key}"] > details')
@@ -75,5 +74,9 @@ const restart = key && `{
 }`
 ---
 {slide ? <div class="wrap cram-slide" data-cram-slide={key} data-part={part}><Fragment set:html={html} />{Array.from({ length: steps }, () => <span class="step cram-step" hidden />)}</div> : <Fragment set:html={html} />}
-{loader && <script type="module" is:inline set:html={loader} />}
+{script && <span hidden data-site-figure={script} data-for={id} data-slide={slide ? '' : undefined} />}
+<script>
+  import { loadSiteFigures } from './site/load.js'
+  loadSiteFigures()
+</script>
 {restart && <script type="module" is:inline set:html={restart} />}

@@ -1,4 +1,5 @@
-// Astro integration: under `npm run dev`, answer the download control's links (the two HTML files and the two PDFs). The dev server has no
+// Astro integration: under `npm run dev`, answer the download control's links (the two HTML files and the two PDFs) and a
+// deck's Download button (<slug>-slides.html). The dev server has no
 // built files, so a request runs `astro build` into a scratch directory and exports the post from there
 // (a few seconds). `npm run build` writes the same files with bloggie/scripts/export-posts.js.
 import { spawn } from 'node:child_process'
@@ -27,12 +28,14 @@ export default function postDownloads() {
         const root = server.config.root
         const out = join(root, 'node_modules/.cache/post-downloads')
         // A page's downloads sit beside it, at any depth under posts/ (lib/pages.js), named after its last part.
-        const pattern = new RegExp(`^${base.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}posts/(.+)/([^/]+)\\.(html|pdf)$`)
+        // The dev server may have taken the base path off req.url already (Vite's base middleware); originalUrl keeps it.
+        const pattern = new RegExp(`^(?:${base.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}|/)posts/(.+)/([^/]+)\\.(html|pdf)$`)
         server.middlewares.use(async (req, res, next) => {
-          const match = decodeURIComponent((req.url || '').split('?')[0]).match(pattern)
+          const match = decodeURIComponent((req.originalUrl || req.url || '').split('?')[0]).match(pattern)
           const [, path, name, type] = match ?? []
           const last = path?.split('/').at(-1)
-          if (!match || (name !== last && name !== `${last}-${type === 'pdf' ? 'slides' : 'agent'}`)) return next()
+          const deck = type === 'html' && name === `${last}-slides`
+          if (!match || (name !== last && !deck && name !== `${last}-${type === 'pdf' ? 'slides' : 'agent'}`)) return next()
           try {
             logger.info(`building the ${name}.${type} download`)
             await scratchBuild(root, out)
@@ -47,6 +50,14 @@ export default function postDownloads() {
               } finally {
                 await printer.close()
               }
+              return
+            }
+            if (deck) {
+              const { exportDeck } = await import('./index.js')
+              const file = await exportDeck({ out, path, base })
+              res.setHeader('Content-Type', 'text/html; charset=utf-8')
+              res.setHeader('Content-Disposition', `attachment; filename="${name}.html"`)
+              res.end(file)
               return
             }
             const { exportPost } = await import('./index.js')

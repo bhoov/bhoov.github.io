@@ -1,17 +1,20 @@
 // A post's table of contents (Post.astro's <nav data-toc>), built in the page from its headings: every h2 and h3 with an
 // id is listed, so a section needs nothing but its id. It takes one of two forms, by the width of the page
 // (site.css, "table of contents"):
-//   wide (75rem and more): a list in the margin left of the text, always there. It marks the current section and lists
-//     the subsections of that section only. It sits beside the page's widest figure if that fits; otherwise beside the
-//     prose, fading while an overlapping figure passes. Its horizontal position does not change with scrolling.
+//   wide (75rem and more): a rail in the margin left of the text, one short line per section, that comes in once the
+//     reader is past the post's header. The current section's line is long and dark, the sections read are darker
+//     than those to come. Under the pointer, on keyboard focus, or on T, the rail opens into a card that names the
+//     sections and lists the subsections of the current one. The rail sits beside the page's widest figure if that
+//     fits; otherwise beside the prose, fading while an overlapping figure passes. Its horizontal position does not
+//     change with scrolling.
 //   narrow: a bar at the top that names the current section. It comes in when the reader scrolls up, once past the
 //     post's header, and goes when they scroll down; a tap on it opens the list.
-// T toggles it: on a wide page it folds the list away (remembered), on a narrow one it opens the bar's list. Esc
-// closes the bar's list. A post with fewer than three sections, or with `toc: false`, has none.
+// T opens and closes the card or the bar's list; Esc closes it. A post with fewer than three sections, or with
+// `toc: false`, has none.
 
 const WIDE = matchMedia('(min-width: 75rem)')
 const LEAST = 3 // sections
-const FOLDED = 'toc-folded' // localStorage key
+const RAIL = 1.5 // rem: the width of the wide rail, --toc-rail in site.css
 
 export function initToc(nav) {
   const list = nav.querySelector('[data-toc-list]')
@@ -23,8 +26,6 @@ export function initToc(nav) {
   let offset = 0 // fixed distance left of the prose-side position, chosen for the page's full width
   let lastY = scrollY
   let open = false
-  let folded = false
-  try { folded = localStorage.getItem(FOLDED) === '1' } catch {}
 
   function rebuild() {
     const headings = [...main.querySelectorAll(':scope > :is(h2, h3)[id], :scope > .addendum > :is(h2, h3)[id], :scope > .references h2[id]')]
@@ -36,7 +37,11 @@ export function initToc(nav) {
       item.className = `toc-h${level}`
       const link = document.createElement('a')
       link.href = `#${heading.id}`
-      link.append(...words(heading))
+      // The words in a span of their own, which the wide rail hides from sight (not from a screen reader).
+      const text = document.createElement('span')
+      text.className = 'toc-text'
+      text.append(...words(heading))
+      link.append(text)
       item.append(link)
       const entry = { heading, item, link, level, parent: level === 2 ? null : parent }
       if (level === 2) parent = entry
@@ -57,7 +62,8 @@ export function initToc(nav) {
     return nodes
   }
 
-  // Choose one position for the whole page. Reserve space for its widest block if the list still fits in the window.
+  // Choose one position for the whole page. Reserve space for its widest block if the rail still fits in the window.
+  // The rail's box, not the card's: the card opens over the text.
   function measure() {
     if (!WIDE.matches || nav.hidden) {
       beside = []
@@ -66,9 +72,10 @@ export function initToc(nav) {
       update()
       return
     }
-    const box = nav.getBoundingClientRect()
-    const right = box.right + offset
-    const left = box.left + offset
+    // The open card moves its box; measure the rail once it closes (the ResizeObserver below calls again then).
+    if (nav.matches(':hover, :has(:focus-visible), .toc-open')) { update(); return }
+    const left = nav.getBoundingClientRect().left + offset
+    const right = left + RAIL * parseFloat(getComputedStyle(document.documentElement).fontSize)
     // A figure put straight into the post is an island with no box of its own (display: contents): measure its figure.
     const blocks = [...main.children]
       .map((el) => (getComputedStyle(el).display === 'contents' ? el.firstElementChild : el))
@@ -101,15 +108,20 @@ export function initToc(nav) {
     if (nav.hidden) return
     const at = now()
     const section = at?.parent ?? at
-    for (const e of entries) {
+    const sectionIndex = entries.indexOf(section)
+    for (const [k, e] of entries.entries()) {
       if (e === at) e.link.setAttribute('aria-current', 'location')
       else e.link.removeAttribute('aria-current')
       e.item.classList.toggle('toc-in', e.level === 2 || (section !== null && e.parent === section))
+      // The rail's marks: the current section, and the sections before it.
+      e.item.classList.toggle('toc-section', e === section)
+      e.item.classList.toggle('toc-read', k < sectionIndex)
     }
     current.replaceChildren(...(section ? [...section.link.cloneNode(true).childNodes] : [document.querySelector('h1')?.textContent ?? '']))
-    nav.classList.toggle('toc-folded', WIDE.matches && folded)
+    const past = document.querySelector('.article-header')?.getBoundingClientRect().bottom < 0
 
     if (WIDE.matches) {
+      nav.classList.toggle('toc-active', past || open)
       // Keep the current entry in view. Fade on overlap without changing the page's chosen horizontal position.
       if (at) {
         const top = at.item.offsetTop - list.offsetTop
@@ -121,7 +133,7 @@ export function initToc(nav) {
       nav.classList.remove('toc-shown')
     } else {
       // The bar: in when the reader scrolls up past the header, or while its list is open; out when they scroll down.
-      const past = document.querySelector('.article-header')?.getBoundingClientRect().bottom < 0
+      nav.classList.remove('toc-active')
       const y = scrollY
       if (open) nav.classList.add('toc-shown')
       else if (!past || y > lastY + 4) nav.classList.remove('toc-shown')
@@ -129,7 +141,7 @@ export function initToc(nav) {
       if (Math.abs(y - lastY) > 4 || !past) lastY = y
       nav.classList.remove('toc-covered')
     }
-    toggle.setAttribute('aria-expanded', String(WIDE.matches ? !folded : open))
+    toggle.setAttribute('aria-expanded', String(open))
   }
   const later = () => { if (!frame) frame = requestAnimationFrame(update) }
 
@@ -138,13 +150,7 @@ export function initToc(nav) {
     nav.classList.toggle('toc-open', open)
     update()
   }
-  function flip() {
-    if (WIDE.matches) {
-      folded = !folded
-      try { localStorage.setItem(FOLDED, folded ? '1' : '0') } catch {}
-      update()
-    } else setOpen(!open)
-  }
+  const flip = () => setOpen(!open)
 
   toggle.addEventListener('click', flip)
   // A navigation link closes the bar's list; the link itself goes to its destination.
@@ -159,8 +165,8 @@ export function initToc(nav) {
     flip()
   })
   addEventListener('scroll', later, { passive: true })
-  addEventListener('resize', () => { if (open && WIDE.matches) setOpen(false); measure() })
-  WIDE.addEventListener('change', measure)
+  addEventListener('resize', measure)
+  WIDE.addEventListener('change', () => { setOpen(false); measure() })
   // Figures that hydrate, and fonts that load, move the blocks: measure again once the page has settled.
   addEventListener('load', measure)
   const sizes = new ResizeObserver(measure)

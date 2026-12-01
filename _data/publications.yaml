@@ -52,11 +52,14 @@
   selected: false
   bibtex: |-
     @article{hoover2026cram,
-      title={Classical Energies Learn to Reason 1,000x Faster than Looped Models},
-      author={Hoover, Benjamin and Blayney, Hugh and Whittington, James C. R.},
-      journal={arXiv preprint arXiv:2611.17309},
-      year={2026},
-      url={https://arxiv.org/abs/2611.17309}
+      title         = {Classical Energies Learn to Reason 1,000x Faster than Looped Models},
+      author        = {Benjamin Hoover and Hugh Blayney and James C. R. Whittington},
+      journal       = {arXiv preprint arXiv:2611.17309},
+      year          = {2026},
+      eprint        = {2611.17309},
+      archivePrefix = {arXiv},
+      primaryClass  = {cs.AI},
+      url           = {https://arxiv.org/abs/2611.17309}
     }
 
 - id: LSA
