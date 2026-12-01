@@ -34,7 +34,7 @@ Requires Node 22 or later and pnpm (`corepack enable` provides the version pinne
 ```sh
 pnpm install
 npm --prefix blog install   # the blog's packages (blog/ uses npm)
-pnpm dev        # dev server with live reload
+npm run dev     # dev server with live reload, blog included at /blog/; the same command in blog/ starts the same server
 pnpm build      # build the site into build/ and print the CV PDF
 pnpm preview    # serve build/
 pnpm check      # type-check .astro files

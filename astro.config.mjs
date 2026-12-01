@@ -5,7 +5,7 @@ import { createServer, connect } from "node:net";
 import { request } from "node:http";
 
 // The blog (blog/) is a separate Astro project; `pnpm build` builds it into build/blog/.
-// Under `pnpm dev` (and `npm run dev` in blog/, which runs this one), this integration starts the blog's own dev server
+// Under `npm run dev` (in the root or in blog/, which runs this one), this integration starts the blog's own dev server
 // (`npm run dev:blog` in blog/) on a free port, and this server forwards /blog/ to it, so the whole site, blog included,
 // is at one address with live reload.
 const freePort = () =>
@@ -93,7 +93,7 @@ function blogDevServer() {
         stopBlog();
         // --ignore-lock: this server owns the child and stops it, so the child needs no lock file. Without it, a blog dev
         // server already running on its own (`npm run dev:blog`) holds blog/'s lock and the child refuses to start; and when
-        // an agent runs `pnpm dev`, Astro would move the child to the background, where stopBlog cannot reach it.
+        // an agent runs `npm run dev`, Astro would move the child to the background, where stopBlog cannot reach it.
         const child = spawn("npm", ["run", "dev:blog", "--", "--port", String(blogPort), "--strictPort", "--ignore-lock"], { cwd: new URL("./blog/", import.meta.url), stdio: ["ignore", "inherit", "inherit"], detached: true });
         child.on("error", (error) => logger.warn(`could not start the blog's dev server (run npm --prefix blog install): ${error.message}`));
         globalThis.blogDevChild = child;

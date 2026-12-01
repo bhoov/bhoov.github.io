@@ -2,8 +2,9 @@
 // The main site's top bar (bhoov.com), shown on every page of this blog in place of Bloggie's "Benjamin Hoover / Blog"
 // line (bloggie/lib/header.js). It is the site's own component, so the two bars are always the same; see its comment.
 // In a build its links are absolute, so a downloaded copy of a post still links to the site. Under `npm run dev` they are
-// root paths (/, /#research, /cv), so that under the main site's `pnpm dev`, which serves the blog at /blog/, they stay on
-// the dev server. The blog's own dev server has only /blog/, so there the main site's pages are not found.
+// root paths (/, /#research, /cv), so that they stay on the dev server: `npm run dev`, here or in the main site,
+// runs the main site's dev server, which serves the blog at /blog/. `npm run dev:blog` runs the blog alone, which has
+// no main site's pages.
 // On the blog the bar leaves while the reader scrolls down and comes back when they scroll up (the script below, and
 // .site-header[data-away] in src/styles/site.css), so that it does not take a line of the screen while they read.
 import SiteHeader from '../../src/components/SiteHeader.astro'

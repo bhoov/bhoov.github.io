@@ -12,3 +12,6 @@ vite.config.ts.timestamp-*
 .dir-locals.el
 /.astro
 /.cache
+
+# Scratch copies of the blog that its end-to-end slide-editor check makes (blog/bloggie/e2e/editor.js)
+.slide-editor-e2e-*/

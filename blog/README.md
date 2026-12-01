@@ -8,7 +8,7 @@ It is a separate Astro project inside the main site's repository, with its own `
 ```sh
 cd blog
 npm install
-npm run dev      # http://localhost:4321/blog/
+npm run dev      # the whole site, the same as npm run dev in the main site: http://localhost:4321/blog/
 ```
 
 A post is one folder, `src/pages/posts/<slug>/`: `index.mdx`, and `slides.mdx` for its deck.
