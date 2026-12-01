@@ -9,7 +9,7 @@ deck shows most slide kinds; copy from them.
 
 This blog is the folder `blog/` of the repository of https://bhoov.com, and is served at https://bhoov.com/blog/.
 Run its commands in `blog/`: it has its own `package.json` (npm), apart from the main site's (pnpm).
-`npm run dev`, `build` and `preview` set the base path `/blog/`.
+`npm run dev` starts the main site's dev server (the same as `npm run dev` in the repository's root), which runs the blog's own dev server and serves it at `/blog/`, so the whole site is at one address; `npm run stop` stops it. `npm run dev:blog` runs the blog alone, without the main site's pages. `npm run dev:blog`, `build` and `preview` set the base path `/blog/`.
 Its engine is `bloggie/`, a git subtree of Bloggie (`node_modules/bloggie` links to it): edit it there, and send a change with `npm run bloggie:push` as below.
 `src/site.js` sets `home`, the link back to the main site before the blog's title.
 

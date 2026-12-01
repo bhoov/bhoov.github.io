@@ -4,9 +4,9 @@
 // input, and read the copy's slides.mdx after each step. Then they build the copy, to see that a
 // deck the editor changed builds with its styles and that the build has no editor in it.
 import { execFileSync, spawn } from 'node:child_process'
-import { cpSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, symlinkSync, unlinkSync, writeFileSync } from 'node:fs'
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { basename, dirname, join, sep } from 'node:path'
+import { dirname, join, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { applyEdit, outline, readBlock } from '../editor/source.js'
 
@@ -24,22 +24,13 @@ const decksIn = (root) => readdirSync(join(root, 'src/pages/posts')).filter((slu
 // the posts' experiment outputs (_experiments/runs/ and logs/, gigabytes), which no page reads. On
 // macOS the copy is a clone, which takes no space; elsewhere a plain copy. The live update's checks
 // use it too (bloggie/e2e/live.js).
-const SKIP = /^(\.git|dist|\.astro|\.venv|node_modules\/\.cache|src\/pages\/posts\/[^/]+\/_experiments\/(runs|logs))$/
-const DESCEND = /^(node_modules|src|src\/pages|src\/pages\/posts|src\/pages\/posts\/[^/]+|src\/pages\/posts\/[^/]+\/_experiments)$/
-// The copy sits in a scratch folder beside links to the project's neighbours (the other entries of its parent folder),
-// so that an import which leaves the project, such as a blog inside a site's repository importing the site's
-// ../../src/components/Header.astro, still finds its file. removeCopy deletes the links, never what they lead to.
-// Astro takes a file outside the project for one of its own only when the two share a folder below / (isPathInRoot in
-// @astrojs/vite-plugin-astro), so the scratch folder is in the system's temporary folder when that shares one with the
-// project, and in the project's node_modules/.cache (left out of the copy) when it does not.
+const SKIP = /^(\.git|dist|\.astro|\.venv|src\/pages\/posts\/[^/]+\/_experiments\/(runs|logs))$/
+const DESCEND = /^(src|src\/pages|src\/pages\/posts|src\/pages\/posts\/[^/]+|src\/pages\/posts\/[^/]+\/_experiments)$/
 export function copyProject(from, prefix = 'slide-editor-e2e-') {
-  const top = (path) => realpathSync(path).split(sep)[1]
-  const base = top(tmpdir()) === top(from) ? tmpdir() : join(from, 'node_modules/.cache')
-  mkdirSync(base, { recursive: true })
-  const scratch = mkdtempSync(join(base, prefix))
-  const to = join(scratch, basename(from))
-  mkdirSync(to)
-  for (const name of readdirSync(dirname(from))) if (name !== basename(from)) symlinkSync(join(dirname(from), name), join(scratch, name))
+  // A project that imports a file outside itself (a blog inside a site's repository that shows the site's
+  // ../../src/components/Header.astro) is copied beside itself, as a hidden folder, so that the import still finds the
+  // file; any other project to the system's temporary folder.
+  const to = importsOutside(from) ? mkdtempSync(join(dirname(from), `.${prefix}`)) : mkdtempSync(join(tmpdir(), prefix))
   const copy = (rel) => {
     for (const entry of readdirSync(join(from, rel), { withFileTypes: true })) {
       const path = rel ? `${rel}/${entry.name}` : entry.name
@@ -56,10 +47,14 @@ export function copyProject(from, prefix = 'slide-editor-e2e-') {
   return to
 }
 
-export function removeCopy(to) {
-  const scratch = dirname(to)
-  for (const name of readdirSync(scratch)) if (lstatSync(join(scratch, name)).isSymbolicLink()) unlinkSync(join(scratch, name))
-  rmSync(scratch, { recursive: true, force: true, maxRetries: 5 })
+// Whether a file in src/ imports, with a relative path, a file outside the project.
+function importsOutside(from) {
+  const files = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+    if (entry.isDirectory()) return entry.name === '_experiments' || entry.name === 'node_modules' ? [] : files(join(dir, entry.name))
+    return /\.(astro|mdx?|[cm]?[jt]s|svelte)$/.test(entry.name) ? [join(dir, entry.name)] : []
+  })
+  const root = resolve(from) + sep
+  return files(join(from, 'src')).some((file) => [...readFileSync(file, 'utf8').matchAll(/(?:\bfrom|\bimport)\s*\(?\s*['"](\.\.?\/[^'"]+)['"]/g)].some(([, spec]) => !resolve(dirname(file), spec).startsWith(root)))
 }
 
 // The checks on the copy use the starter blog's example post, "How this blog works", and cite its source. A blog that
@@ -984,6 +979,6 @@ export async function editorChecks({ check, launch, root }) {
   } finally {
     dev?.kill()
     await browser?.close()
-    removeCopy(copy)
+    rmSync(copy, { recursive: true, force: true, maxRetries: 5 })
   }
 }

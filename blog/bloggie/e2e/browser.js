@@ -148,7 +148,9 @@ async function openPage(browser, { width = 1280, height = 16000, dark = false } 
     async waitFor(expression, { timeout = 20000, what = expression } = {}) {
       const end = Date.now() + timeout
       for (;;) {
-        const value = await evaluate(expression)
+        // A DOM element (under `npm run dev` Svelte hangs its own references on it) or another object that cannot be
+        // sent back by value counts as true.
+        const value = await evaluate(`Promise.resolve((${expression})).then((v) => { if (v === null || typeof v !== 'object') return v; if (v instanceof Node) return true; try { JSON.stringify(v); return v } catch { return true } })`)
         if (value) return value
         if (Date.now() > end) throw new Error(`timed out waiting for ${what}`)
         await sleep(100)
