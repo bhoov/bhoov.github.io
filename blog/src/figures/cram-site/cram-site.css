@@ -89,7 +89,7 @@
 @media (width <= 700px) {
   .cram-links .pill-long { display: none; }
   .cram-links .pill-short { display: inline; }
-  .wrap > .cram-links { flex-wrap: nowrap; gap: 6px; }
+  .wrap > .cram-links { gap: 6px; }
   .cram-links .pill { height: 34px; padding: 0 11px; gap: 5px; font-size: 13.5px; }
 }
 .wrap > .cram-hero { margin-top: 0; margin-bottom: 1.75rem; }
