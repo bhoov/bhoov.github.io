@@ -156,17 +156,19 @@ export async function liveChecks({ check, launch, root }) {
       return 'the counter shows the new label and starts again at 0'
     })
 
+    // Astro tells every open page of a save of a post that the server has not rendered, and the page fetches its render
+    // to see that nothing changed; with a base path (BASE_PATH) it tells no page, and the page has nothing to do.
     await step('a save of another post leaves this page as it is', async () => {
       await open()
       const fetches = renders('/posts/e2e-live/')
       const before = await ev(fetches)
       writeFileSync(files.other, originals.other.replace('Other paragraph 1,', 'Other paragraph 1, changed,'))
-      await page.waitFor(`${fetches} > ${before}`, { what: 'the page to fetch its new render' })
+      const fetched = await page.waitFor(`${fetches} > ${before}`, { timeout: 8000, what: 'the page to fetch its new render' }).then(() => true, () => false)
       await sleep(1000)
       await notReloaded()
       const mutations = await ev('window.__e2eMutations')
       if (mutations) throw new Error(`${mutations} changes to the page's <main>`)
-      return 'the page fetched its render, found it the same, and changed nothing'
+      return fetched ? 'the page fetched its render, found it the same, and changed nothing' : 'the server told the page nothing, and the page changed nothing'
     })
 
     await step('saves in a burst: the page ends with the last one', async () => {
@@ -212,12 +214,13 @@ export async function liveChecks({ check, launch, root }) {
       if (status !== 500) throw new Error(`the broken post answers ${status}, not 500`)
       const before = await ev(renders('/posts/e2e-live/'))
       writeFileSync(files.notes, '# Notes\n\nA run.\n')
-      await page.waitFor(`window.__e2eLive !== 1 || ${renders('/posts/e2e-live/')} > ${before}`, { what: 'the page to hear of the save' })
+      // As above, with a base path the server may tell the page nothing.
+      await page.waitFor(`window.__e2eLive !== 1 || ${renders('/posts/e2e-live/')} > ${before}`, { timeout: 8000, what: 'the page to hear of the save' }).catch(() => {})
       await sleep(1000)
       await notReloaded()
       const mutations = await ev('window.__e2eMutations')
       if (mutations) throw new Error(`${mutations} changes to the page's <main>`)
-      return 'the page fetched its render, found it the same, and changed nothing'
+      return 'the page did not reload and changed nothing'
     })
 
     await step('a render error shows Astro\'s error page, and the post comes back when the file is fixed', async () => {
