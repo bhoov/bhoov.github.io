@@ -2,6 +2,43 @@
 # coFirstAuthors: ["Author A", "Author B"]
 # coFirstAuthorNote: "* indicates equal contribution"
 
+- id: TimeBlindFM
+  title: "What Time Is It? How Data Geometry Makes Time Conditioning Optional for Flow Matching"
+  shortTitle: What Time Is It?
+  category: generative
+  authors:
+    - Alec Helbling
+    - Sebastian Gutierrez Hernandez
+    - Benjamin Hoover
+    - Polo Chau
+    - Parikshit Ram
+  venue: "Conference on Neural Information Processing Systems"
+  venueShorthand: NeurIPS
+  location: Sydney, Australia
+  thumbnail: ""
+  type: conference
+  defaultUrl: https://arxiv.org/abs/2605.08344
+  links:
+    - type: pdf
+      url: https://arxiv.org/abs/2605.08344
+      label: PDF
+    - type: url
+      url: https://openreview.net/forum?id=DvM39mOD5T
+      label: OpenReview
+  month: Dec
+  year: 2026
+  featured: false
+  selected: false
+  bibtex: |-
+    @inproceedings{
+      helbling2026what,
+      title={What Time Is It? How Data Geometry Makes Time Conditioning Optional for Flow Matching},
+      author={Alec Helbling and Sebastian Gutierrez Hernandez and Benjamin Hoover and Duen Horng Chau and Parikshit Ram},
+      booktitle={The Fortieth Annual Conference on Neural Information Processing Systems},
+      year={2026},
+      url={https://openreview.net/forum?id=DvM39mOD5T}
+    }
+
 - id: CRAM
   title: "Classical Energies Learn to Reason 1,000x Faster than Looped Models"
   shortTitle: CRAM
