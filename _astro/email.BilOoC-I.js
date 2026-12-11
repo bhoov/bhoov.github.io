@@ -1,0 +1,1 @@
+var e=e=>[...atob(e)].reverse().join(``);function t(){for(let t of document.querySelectorAll(`a[data-email]`)){let n=e(t.dataset.email);t.href=`mailto:${n}`;let r=t.querySelector(`[data-email-text]`);r&&(r.textContent=n)}document.documentElement.dataset.emailReady=``}export{t};
