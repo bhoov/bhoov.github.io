@@ -62,6 +62,12 @@ const press = data.press
                 </li>
               ))
             }
+            <li>
+              {/* The address is encoded in the HTML; revealEmails (src/lib/email.ts) sets the mailto: link in the browser. */}
+              <a href={data.socialLinkInfo.email.href} data-email={data.socialLinkInfo.email.encoded} target="_self" aria-label="Email" title="Email">
+                <Icon name={data.socialLinkInfo.email.dataIcon} />
+              </a>
+            </li>
           </ul>
           {/* Astro drops whitespace that contains a newline next to an element, so keep inline links on the same line as their surrounding text. */}
           <p class="bio prose-links">I'm a researcher at <a href="https://prefrontal.ai"><strong>Prefrontal</strong></a> in London, and I earned my Machine Learning PhD at <a href="https://poloclub.github.io/"><strong>Georgia Tech</strong></a> with <a href="https://poloclub.github.io/polochau/">Polo Chau</a>. My goal is to make energy-based AI practical at the scale of modern workloads. My research has been an <strong>oral at ICML</strong> (top 1%), a <strong>spotlight at NeurIPS</strong> (top 3%), a <strong><a href="/research/am-tutorial" target="_self">tutorial</a> at ICML and AAAI</strong>, and my latest model, <a href="/research/cram" target="_self">CRAM</a>, learns to solve reasoning puzzles <strong>1,000x faster</strong> than looped models.</p>
@@ -577,6 +583,9 @@ const press = data.press
 <script>
   import { mountEnergyLandscape } from "../scripts/energyLandscape";
   import { mountNewsList } from "../scripts/newsList";
+  import { revealEmails } from "../lib/email";
+
+  revealEmails();
 
   const hero = document.querySelector<HTMLElement>(".hero")!;
   mountEnergyLandscape(
