@@ -157,44 +157,185 @@ h3 {
   font-size: 1.15rem;
 }
 
-/* The home page's post list: like the research rows on the main site. */
-.post-list time,
-.post-edited {
-  font-family: var(--mono);
-  font-size: 0.75rem;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+/* The home page (bloggie/pages/index.astro): a quiet list in the manner of a minimal personal blog.
+   The title and lede are small, the tag chips and the sort menu are plain text, and each post is one row: its title on
+   the left and its date on the right, with the description below in muted text. No rules between rows. */
+body:has(.post-list) .wrap > h1 {
+  font-size: 1.6rem;
+  margin-bottom: 0.4rem;
+}
+body:has(.post-list) .lede {
+  font-size: 1rem;
+  line-height: 1.6;
+  color: var(--text-muted);
+  margin-top: 0;
+}
+
+/* Tags and sort: one row of small text, chips without borders, the chosen one in bold ink. */
+.post-controls {
+  margin-top: 2rem;
+  gap: 0.4rem 1rem;
+  font-size: 0.82rem;
+}
+.post-filter {
+  gap: 0.15rem 0.9rem;
+}
+/* The tag chips and the sort menu are hidden while the blog has few posts: the list is always newest first. Delete this
+   rule to show them again. The page's script still reads them, so they stay in the markup. */
+.post-controls {
+  display: none;
+}
+.post-filter .chip {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  align-items: baseline;
+  gap: 0.3rem;
+  font-size: 0.82rem;
+  font-weight: 450;
+  color: var(--text-muted);
+  transition: color 150ms;
+}
+.post-filter .chip:hover {
+  color: var(--text-primary);
+}
+.post-filter .chip:has(input:checked) {
+  background: none;
+  color: var(--text-primary);
+  font-weight: 600;
+}
+.post-filter .count {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+.post-filter .slides-icon {
+  width: 0.9rem;
+  height: 0.9rem;
+  align-self: center;
+}
+.post-sort select {
+  field-sizing: content; /* as wide as the chosen option, not the longest */
+  padding: 0 0.1rem;
+  border: 0;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+.post-sort select:hover {
+  color: var(--text-primary);
+}
+
+/* One row per post: the title and its date on one line, the description under the title. */
+.post-list {
+  margin-top: 1.25rem;
+}
+.post-list li {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  column-gap: 1.5rem;
+  align-items: baseline;
+  border-top: 0;
+  padding: 0.6rem 0;
+}
+.post-list li[hidden] {
+  display: none;
 }
 .post-list h2 {
-  font-size: 1.25rem;
-  font-weight: 600;
+  grid-column: 1;
+  grid-row: 1;
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+.post-list li > time {
+  grid-column: 2;
+  grid-row: 1;
+}
+.post-list time,
+.post-edited {
+  font-family: var(--sans);
+  font-size: 0.85rem;
+  letter-spacing: 0;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.post-edited {
+  grid-column: 2;
+  grid-row: 2;
+  justify-self: end;
+  font-size: 0.75rem;
 }
 .post-list h2 a {
   color: var(--text-primary);
   text-decoration: none;
 }
 .post-list h2 a:hover {
-  color: var(--series-1);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
 }
 .post-list p {
-  font-size: 0.95rem;
-  line-height: 1.6;
+  grid-column: 1;
+  grid-row: 2;
+  margin-top: 0.2rem;
+  font-size: 0.9rem;
+  line-height: 1.55;
+  color: var(--text-muted);
+}
+.post-tag {
+  border: 0;
+  padding: 0;
+  font-size: 0.65rem;
 }
 
-/* Tag chips: the main site's pill buttons; the chosen one is ink. */
-.post-filter .chip {
-  font-size: 0.8rem;
-  font-weight: 500;
-  color: var(--text-secondary);
-  transition: color 150ms, border-color 150ms, background 150ms;
+/* The slides icon, a link to the post's deck, comes after the title and is faint, so every title starts at the left
+   edge whether or not its post has slides. The markup puts it first; `order` moves it to the end of the row. */
+.post-list h2 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 0.45rem;
 }
-.post-filter .chip:has(input:checked) {
-  border-color: var(--text-primary);
-  background: var(--text-primary);
-  color: var(--page);
+.post-list .post-deck {
+  position: static;
+  order: 1;
+  align-self: center;
+  margin: 0;
+  color: color-mix(in srgb, var(--text-muted) 65%, transparent);
 }
-.post-filter .chip:has(input:checked) .count {
-  color: color-mix(in srgb, var(--page) 70%, transparent);
+.post-list .post-deck:hover,
+.post-list .post-deck:focus-visible {
+  color: var(--text-primary);
+}
+.post-list .post-deck svg {
+  width: 0.9rem;
+  height: 0.9rem;
+}
+.post-list :is(.post-icon, .post-tag) {
+  order: 2;
+  margin-left: 0;
+}
+
+/* On a phone the date goes above the title. */
+@media (max-width: 520px) {
+  .post-list li {
+    grid-template-columns: 1fr;
+  }
+  .post-list li > time {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .post-list h2 {
+    grid-row: 2;
+  }
+  .post-list p {
+    grid-row: 3;
+  }
+  .post-edited {
+    display: none;
+  }
 }
 
 /* The top bar (src/Header.astro) leaves while the reader scrolls down and comes back when they scroll up. */

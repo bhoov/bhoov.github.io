@@ -7,7 +7,7 @@ export const site = {
   home: { href: 'https://bhoov.com/', label: 'Benjamin Hoover' },
   author: 'Benjamin Hoover',
   description: 'Talks and interactive essays by Benjamin Hoover on associative memory, energy-based models and reasoning.',
-  lede: 'Talks and interactive essays on associative memory and energy',
+  lede: 'Exploring energy and associative memory',
 }
 
 // "18 September 2026" and "2026-09-18" for a front-matter date.
