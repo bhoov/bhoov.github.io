@@ -1,5 +1,6 @@
 ---
 import "../styles/global.css";
+import { themeScript } from "../lib/theme";
 
 interface Props {
   title?: string;
@@ -7,15 +8,16 @@ interface Props {
   fonts?: boolean; // load Inter and JetBrains Mono; on by default for `site` pages, and the CV asks for them too
   description?: string; // the search-result snippet and the text of a link preview (Slack, X, LinkedIn, email)
   image?: string; // the link-preview image, a path in public/; JPEG or PNG, since some sites do not show WebP or GIF
+  lightOnly?: boolean; // always the light theme, whatever the system setting or the reader's choice on the site (the CV)
 }
 const DESCRIPTION = "I'm a researcher at Prefrontal in London. I build efficient, interpretable, and robust AI from associative memory, energy, and dynamics.";
-const { title = "Ben Hoover", site = false, fonts = site, description = DESCRIPTION, image = "og.png" } = Astro.props;
+const { title = "Ben Hoover", site = false, fonts = site, description = DESCRIPTION, image = "og.png", lightOnly = false } = Astro.props;
 const pageUrl = new URL(Astro.url.pathname.replace(/(index)?\.html$/, ""), Astro.site).href; // the build writes cv.html; GitHub Pages serves it at /cv
 const imageUrl = new URL(image.replace(/^\//, ""), Astro.site).href;
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme={lightOnly ? "light" : undefined}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width" />
@@ -24,6 +26,8 @@ const imageUrl = new URL(image.replace(/^\//, ""), Astro.site).href;
     <link rel="icon" href="/favicon.ico?v=2" sizes="16x16 32x32 48x48" />
     <link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2" />
+    {/* The color theme and the tab icon, before the first paint (src/lib/theme.ts). */}
+    <script is:inline set:html={themeScript(!lightOnly)} />
     <title>{title}</title>
     {/* Link previews: Open Graph (Slack, LinkedIn, email clients) and the X card. The preview image is made by scripts/make-og-image.mjs. */}
     <meta name="description" content={description} />

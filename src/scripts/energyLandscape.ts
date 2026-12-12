@@ -106,7 +106,11 @@ function contours(ctx: CanvasRenderingContext2D, memories: Memory[], width: numb
 // `touchLimit`: in the one-column layout (phones), taps above this element's bottom edge roll a query and taps below it do
 // nothing. The page reads its position from the `--touch-limit` CSS variable to fade the probe out below it.
 export function mountEnergyLandscape(host: HTMLElement, field: HTMLCanvasElement, probe: HTMLCanvasElement, anchor: HTMLElement, quiet: Element[] = [], touchLimit?: HTMLElement, text: Element[] = []) {
-  const accent = getComputedStyle(host).getPropertyValue("--accent").trim() || "#2a78d6";
+  // The accent draws the paths and dots; the page color fills the hollow rings. Both change with the color theme, so
+  // they are read again, and both canvases redrawn, when the theme changes (retheme, at the end).
+  const readColor = (name: string, fallback: string) => getComputedStyle(host).getPropertyValue(name).trim() || fallback;
+  let accent = readColor("--accent", "#2a78d6");
+  let page = readColor("--page", "white");
   let memories: Memory[] = [];
   let width = 0;
   let height = 0;
@@ -166,7 +170,7 @@ export function mountEnergyLandscape(host: HTMLElement, field: HTMLCanvasElement
       ctx.setLineDash([3, 4]);
       line(ctx, preview.path);
       ctx.setLineDash([]);
-      ctx.fillStyle = "white";
+      ctx.fillStyle = page;
       ring(ctx, preview.start, 3.5);
       ctx.fill();
       ctx.stroke();
@@ -187,7 +191,7 @@ export function mountEnergyLandscape(host: HTMLElement, field: HTMLCanvasElement
     ctx.lineWidth = 1.75;
     line(ctx, [...path.slice(0, whole + 1), head]);
     // The query: a hollow ring where the path starts.
-    ctx.fillStyle = "white";
+    ctx.fillStyle = page;
     ring(ctx, start, 4.5);
     ctx.fill();
     ctx.stroke();
@@ -349,11 +353,7 @@ export function mountEnergyLandscape(host: HTMLElement, field: HTMLCanvasElement
     }
     visibleMemories = visibleMemories.filter((point) => !onText(rects, point));
 
-    const ctx = setup(field);
-    ctx.strokeStyle = accent;
-    ctx.globalAlpha = 0.24;
-    ctx.lineWidth = 1;
-    contours(ctx, memories, width, height);
+    paintField();
     setup(probe);
     // The memories may have moved: keep both trajectories' queries and descend again from them. A running roll finishes on its old path.
     if (firstLayout) roll(defaultStart);
@@ -370,6 +370,26 @@ export function mountEnergyLandscape(host: HTMLElement, field: HTMLCanvasElement
     firstLayout = false;
   };
   let firstLayout = true;
+
+  // The energy contours, faint, in the accent color.
+  const paintField = () => {
+    const ctx = setup(field);
+    ctx.strokeStyle = accent;
+    ctx.globalAlpha = 0.24;
+    ctx.lineWidth = 1;
+    contours(ctx, memories, width, height);
+  };
+
+  // A change of color theme: the header's toggle sets <html data-theme>, or the system setting changes.
+  const retheme = () => {
+    accent = readColor("--accent", "#2a78d6");
+    page = readColor("--page", "white");
+    if (!memories.length) return; // before the first layout
+    paintField();
+    draw();
+  };
+  new MutationObserver(retheme).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", retheme);
 
   let layoutFrame = 0;
   new ResizeObserver(() => {

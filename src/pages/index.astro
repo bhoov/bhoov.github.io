@@ -36,6 +36,18 @@ const press = data.press
 ---
 
 <Base title="Ben Hoover" site>
+  {/* Hides the page until the script after <main> has scrolled to the section in the address (see there). If that
+      script never runs, the page shows itself after 3 s (the animation) or when the HTML is parsed (DOMContentLoaded). */}
+  <script is:inline slot="head">
+    if (location.hash.length > 1) {
+      document.documentElement.classList.add("jumping");
+      document.addEventListener("DOMContentLoaded", () => document.documentElement.classList.remove("jumping"));
+    }
+  </script>
+  <style is:inline slot="head">
+    html.jumping body { visibility: hidden; animation: jumping-timeout 0s 3s forwards; }
+    @keyframes jumping-timeout { to { visibility: visible; } }
+  </style>
   <base slot="head" target="_blank" />
   {/* Start loading the headshot with the HTML, before the stylesheets and fonts; the same srcset and sizes as its <img>. */}
   <link slot="head" rel="preload" as="image" href="/imgs/people/me-headshot-480.webp" imagesrcset={headshotSrcset} imagesizes={headshotSizes} fetchpriority="high" />
@@ -67,6 +79,9 @@ const press = data.press
               <a href={data.socialLinkInfo.email.href} data-email={data.socialLinkInfo.email.encoded} target="_self" aria-label="Email" title="Email">
                 <Icon name={data.socialLinkInfo.email.dataIcon} />
               </a>
+            </li>
+            <li>
+              <a class="cv-badge" href="/cv" target="_self" aria-label="CV" title="CV">CV</a>
             </li>
           </ul>
           {/* Astro drops whitespace that contains a newline next to an element, so keep inline links on the same line as their surrounding text. */}
@@ -151,6 +166,17 @@ const press = data.press
     </section>
 
   </main>
+
+  {/* Arriving from another page at /#news or /#research, the page first paints at the section, not at the top.
+      The browser paints while the HTML is still arriving, before the section exists, and it scrolls to the section only
+      once the fonts and images have loaded. So the script in the head hides the page while it loads with a section in
+      its address (html.jumping), and this script, once the sections are in the page, scrolls to the one in the address
+      and shows the page. While the page is hidden the browser keeps showing the page the reader came from. The browser
+      still corrects the position at load if the page above has moved. */}
+  <script is:inline>
+    if (location.hash.length > 1) document.getElementById(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView();
+    document.documentElement.classList.remove("jumping");
+  </script>
 
   <SiteFooter />
 </Base>
@@ -348,6 +374,17 @@ const press = data.press
   .press a:hover img {
     opacity: 1;
   }
+  /* In dark mode the ink logos are inverted to near-white. */
+  @media screen and (prefers-color-scheme: dark) {
+    :global(:root:where(:not([data-theme="light"]))) .press img {
+      filter: invert(1);
+    }
+  }
+  @media screen {
+    :global(:root[data-theme="dark"]) .press img {
+      filter: invert(1);
+    }
+  }
   .profiles {
     display: flex;
     flex-wrap: wrap;
@@ -372,11 +409,18 @@ const press = data.press
     background: var(--accent-soft);
     color: var(--accent-strong);
   }
+  /* The CV badge: the letters in place of an icon, at the icons' visual weight. */
+  .profiles .cv-badge {
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+  }
 
   /* Thesis */
   .thesis-band {
     position: relative;
     padding: 2.5rem 0;
+    border-block: 1px solid var(--ink-rule);
     background: var(--ink);
     color: white;
   }

@@ -5,11 +5,13 @@
 // root paths (/, /#research, /cv), so that they stay on the dev server: `npm run dev`, here or in the main site,
 // runs the main site's dev server, which serves the blog at /blog/. `npm run dev:blog` runs the blog alone, which has
 // no main site's pages.
+// The blog keeps its own light and dark (the system setting, through Bloggie's styles) and does not follow the theme the
+// reader picks on the main site: `themeToggle={false}` makes the mark a plain picture, not the site's theme toggle; the name is the link home.
 // On the blog the bar leaves while the reader scrolls down and comes back when they scroll up (the script below, and
 // .site-header[data-away] in src/styles/site.css), so that it does not take a line of the screen while they read.
 import SiteHeader from '../../src/components/SiteHeader.astro'
 ---
-<SiteHeader origin={import.meta.env.DEV ? '' : 'https://bhoov.com'} current="blog" />
+<SiteHeader origin={import.meta.env.DEV ? '' : 'https://bhoov.com'} current="blog" themeToggle={false} />
 
 <script>
   const header = document.querySelector('.site-header')
