@@ -156,13 +156,11 @@ const press = data.press
 </Base>
 
 <style>
+  /* Section links land below the sticky header. There is no `scroll-behavior: smooth` here: the browser would also
+     animate the scroll to #news or #research when another page (the blog, the CV) links to them. The script below
+     animates only the clicks on this page's own section links. */
   :global(html) {
-    scroll-padding-top: 4.5rem; /* section links land below the sticky header */
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    :global(html) {
-      scroll-behavior: smooth;
-    }
+    scroll-padding-top: 4.5rem;
   }
 
   /* Hero */
@@ -586,6 +584,19 @@ const press = data.press
   import { revealEmails } from "../lib/email";
 
   revealEmails();
+
+  // A click on a link to a section of this page (#news, #research, #top) scrolls there smoothly, unless the reader
+  // prefers reduced motion. A link from another page to /#news jumps straight to the section, as the browser does by default.
+  document.addEventListener("click", (event) => {
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const link = (event.target as Element).closest<HTMLAnchorElement>('a[href^="#"]');
+    const target = link && link.hash.length > 1 ? document.getElementById(decodeURIComponent(link.hash.slice(1))) : null;
+    if (!target) return;
+    event.preventDefault();
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    target.scrollIntoView({ behavior: reduced ? "auto" : "smooth" });
+    if (location.hash !== link!.hash) history.pushState(null, "", link!.hash);
+  });
 
   const hero = document.querySelector<HTMLElement>(".hero")!;
   mountEnergyLandscape(
